@@ -460,3 +460,41 @@ html.theme-mask-active .theme-mask > div {
   background: rgba(29, 35, 31, 0.6);
   border-color: rgba(201, 130, 101, 0.45);
 }
+
+/* ==================== CUSTOM CURSOR: SILKSONG HORNET PACK ==================== */
+/* Default arrow — hotspot at the arrow tip */
+html,
+body,
+html body *,
+html body *::before,
+html body *::after,
+.cursor-default,
+.cursor-text {
+  cursor: url('../assets/cursors/hornet-arrow.png') 1 1, auto;
+}
+
+/* Interactive / pointer states — Hornet character, hotspot at the face */
+a,
+button,
+[role='button'],
+[role='link'],
+[data-cursor],
+.cursor-pointer,
+.cursor-grab,
+.cursor-grabbing,
+label,
+select,
+summary,
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'],
+input[type='file'] {
+  cursor: url('../assets/cursors/hornet-pointer.png') 9 16, pointer;
+}
+
+/* Keep the native "not allowed" cursor for disabled controls */
+[disabled],
+.cursor-not-allowed,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
