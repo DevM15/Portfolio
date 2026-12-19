@@ -56,11 +56,11 @@ export default function AboutSection() {
   return (
     <section
       aria-label="About me"
-      className="w-full h-full flex flex-col justify-between px-4 py-3 md:px-6 md:py-4 max-w-[1220px] mx-auto select-none text-[var(--text-primary)]"
+      className="w-full h-full flex flex-col justify-center px-4 py-2 md:px-6 md:py-3 max-w-[1220px] mx-auto select-none text-[var(--text-primary)]"
     >
       {/* Floating Editorial Header (no box, no 02, no name) */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1">
-        <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
+        <h2 className="font-display text-4xl sm:text-[3.2rem] font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
           <KineticLine delay={0.02}>
             About{' '}
             <span className="font-serif italic font-semibold normal-case tracking-normal text-[var(--accent)]">
@@ -68,42 +68,42 @@ export default function AboutSection() {
             </span>
           </KineticLine>
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+        <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
           Mumbai, India · 19°N 72°E
         </span>
       </div>
 
       {/* Main Floating Glass Mosaic */}
-      <div className="my-2.5 flex-1 min-h-0 flex flex-col gap-3.5 justify-between">
+      <div className="mt-3 flex flex-col gap-3.5">
         {/* Upper Asymmetric Row: 7 / 5 */}
-        <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           {/* Glass Tile A: Personal Statement & Focus */}
           <motion.article
             {...tileMotion(0.06)}
-            className="about-glass-tile lg:col-span-7 rounded-[6px] p-6 md:p-7 flex flex-col justify-between"
+            className="about-glass-tile lg:col-span-7 rounded-[6px] p-5 md:p-6 flex flex-col justify-between"
           >
             <div>
-              <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+              <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
                 Craft &amp; Focus
               </span>
 
-              <h3 className="mt-2 font-display text-2xl sm:text-[28px] font-bold tracking-tight leading-[1.16] text-[var(--text-primary)]">
+              <h3 className="mt-1.5 font-display text-2xl sm:text-[32px] font-bold tracking-tight leading-[1.12] text-[var(--text-primary)]">
                 <KineticLine delay={0.1}>
                   I build full-stack web apps from database schema to live deploy.
                 </KineticLine>
               </h3>
 
-              <p className="mt-3 font-sans text-[13.5px] sm:text-[14.5px] leading-relaxed text-[var(--text-secondary)] max-w-xl">
+              <p className="mt-2.5 font-sans text-[15.5px] sm:text-[17px] leading-snug text-[var(--text-secondary)] max-w-xl">
                 Final-year B.Tech student focused on clean APIs, fast interfaces, and shipping on
                 schedule. My spare time goes to AI tooling and browser-based IDEs.
               </p>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-3.5 flex flex-wrap gap-2">
               {FOCUS_PILLS.map((pill) => (
                 <span
                   key={pill}
-                  className="rounded-full border border-[var(--border-primary)]/80 bg-[var(--bg-surface)]/55 px-3 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--text-primary)]"
+                  className="rounded-full border border-[var(--border-primary)]/80 bg-[var(--bg-surface)]/55 px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-primary)]"
                 >
                   {pill}
                 </span>
@@ -111,32 +111,32 @@ export default function AboutSection() {
             </div>
           </motion.article>
 
-          {/* Glass Tile B: Education, CGPA & Live IST Clock */}
+          {/* Glass Tile B: Education & CGPA */}
           <motion.article
             {...tileMotion(0.12)}
-            className="about-glass-tile lg:col-span-5 rounded-[6px] p-6 md:p-7 flex flex-col justify-between"
+            className="about-glass-tile lg:col-span-5 rounded-[6px] p-5 md:p-6 flex flex-col justify-between"
           >
             <div>
-              <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+              <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
                 {EDUCATION_CARD.eyebrow}
               </span>
-              <h3 className="mt-2 font-display text-lg sm:text-xl font-bold leading-snug text-[var(--text-primary)]">
+              <h3 className="mt-1.5 font-display text-xl sm:text-[24px] font-bold leading-snug text-[var(--text-primary)]">
                 {EDUCATION_CARD.degree}
               </h3>
-              <p className="mt-1 font-sans text-[13px] text-[var(--text-secondary)]">
+              <p className="mt-1 font-sans text-[15px] text-[var(--text-secondary)]">
                 {EDUCATION_CARD.institution}
               </p>
-              <p className="font-mono text-[10px] text-[var(--text-muted)] mt-0.5">
+              <p className="font-mono text-[11.5px] text-[var(--text-muted)] mt-0.5">
                 {EDUCATION_CARD.university}
               </p>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[var(--border-primary)]/50 flex items-end justify-between gap-4">
+            <div className="mt-3 pt-3 border-t border-[var(--border-primary)]/50 flex items-end justify-between gap-4">
               <div>
-                <div className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   CGPA
                 </div>
-                <div className="font-display text-3xl sm:text-4xl font-bold leading-none text-[var(--accent)] mt-1">
+                <div className="font-display text-4xl sm:text-[2.75rem] font-bold leading-none text-[var(--accent)] mt-0.5">
                   <AnimatedCounter value={8.47} decimals={2} />
                 </div>
               </div>
@@ -152,19 +152,19 @@ export default function AboutSection() {
               {...tileMotion(0.18 + idx * 0.06)}
               className="about-glass-tile rounded-[6px] p-4 md:p-5 flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em]">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
                 <span className="font-semibold text-[var(--accent)]">{tile.index}</span>
                 <span className="text-[var(--text-muted)]">{tile.badge}</span>
               </div>
 
-              <div className="mt-2.5">
-                <h4 className="font-display text-[15px] font-bold text-[var(--text-primary)] leading-snug">
+              <div className="mt-2">
+                <h4 className="font-display text-[19px] font-bold text-[var(--text-primary)] leading-snug">
                   {tile.title}
                 </h4>
-                <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)] mt-0.5">
+                <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-secondary)] mt-0.5">
                   {tile.role}
                 </div>
-                <p className="mt-1.5 font-sans text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-1 font-sans text-[14px] leading-snug text-[var(--text-secondary)]">
                   {tile.detail}
                 </p>
               </div>

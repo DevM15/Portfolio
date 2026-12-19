@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, useSpring, useTransform } from 'framer-motion';
 import HomeSection from '../sections/HomeSection';
 import AboutSection from '../sections/AboutSection';
-import SkillsSection from '../sections/SkillsSection';
+import ExperienceSection from '../sections/ExperienceSection';
 import JourneySection from '../sections/JourneySection';
 
 /**
@@ -87,17 +87,17 @@ export default function HorizontalScrollExhibition({
       component: <AboutSection onBack={() => goToCard(0)} />,
     },
     {
-      id: 'skills',
+      id: 'experience',
       num: '03',
-      title: 'DIGITAL TECHNICAL MAP',
-      category: '3D COMPILER HELIX & STACK',
-      component: <SkillsSection onBack={() => goToCard(0)} />,
+      title: 'EXPERIENCE DOSSIER',
+      category: 'CAREER TIMELINE & IMPACT LOG',
+      component: <ExperienceSection onBack={() => goToCard(0)} />,
     },
     {
       id: 'journey',
       num: '04',
-      title: 'EVOLUTION TRAJECTORY',
-      category: 'CAREER MILESTONES 2022–2026',
+      title: 'SKILLS STACK',
+      category: 'TECHNICAL TOOLKIT',
       component: <JourneySection onBack={() => goToCard(0)} />,
     },
   ], [goToCard]);
@@ -305,7 +305,7 @@ function WorkspaceCard({
 
   // Determine card frame presentation during intro and for frameless rooms
   const isIntroCard = index === 0 && phaseIndex < 8;
-  const isFramelessCard = room.id === 'hero' || room.id === 'about';
+  const isFramelessCard = room.id === 'hero' || room.id === 'about' || room.id === 'experience' || room.id === 'journey';
 
   return (
     <motion.div
