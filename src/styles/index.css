@@ -58,9 +58,21 @@ html, body {
   overflow-x: hidden;
   width: 100%;
   min-height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
+  min-height: 100dvh;
   transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Dynamic viewport & safe-area helpers for notched phones and mobile browser chrome */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+.overscroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 
@@ -228,8 +240,8 @@ button:active:not([disabled]) {
 .s1-tube-svg {
   width: 100%;
   height: 100%;
-  max-width: 420px;
-  max-height: 210px;
+  max-width: min(72vw, 420px);
+  max-height: min(36vw, 210px);
   overflow: visible;
   display: block;
 }
@@ -399,8 +411,33 @@ button:active:not([disabled]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-marquee-track {
-    animation: none;
+  .about-marquee-track,
+  .s1-tube-base,
+  .s1-tube-lead,
+  .stroke-fill-text,
+  .stroke-fill-dot,
+  .animate-editorial-click-ring,
+  .animate-editorial-click-dot {
+    animation: none !important;
+  }
+
+  .s1-tube-base,
+  .stroke-fill-text,
+  .stroke-fill-dot {
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .stroke-fill-text {
+    fill: var(--text-primary) !important;
+  }
+
+  .stroke-fill-dot {
+    fill: #c47758 !important;
+  }
+
+  [data-transitionDirection]::view-transition-new(root) {
+    animation: none !important;
   }
 }
 

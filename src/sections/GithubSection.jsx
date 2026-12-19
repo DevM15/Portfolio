@@ -33,9 +33,9 @@ const REPOSITORIES = [
 
 export default function GithubSection({ onBack }) {
   return (
-    <div className="w-full h-full flex flex-col justify-between py-16 px-6 md:px-16 max-w-[1500px] mx-auto select-none text-[var(--text-primary)]">
+    <div className="w-full h-full overflow-y-auto overscroll-contain flex flex-col justify-start lg:justify-between py-6 pb-20 sm:py-10 md:py-14 px-4 sm:px-6 md:px-16 max-w-[1500px] mx-auto text-[var(--text-primary)]">
       {/* Top Section Metadata */}
-      <div className="flex items-center justify-between font-mono text-[11px] tracking-wider text-[var(--text-secondary)] uppercase border-b border-[var(--border-primary)] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-wider text-[var(--text-secondary)] uppercase border-b border-[var(--border-primary)] pb-4 shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-[var(--accent)] font-semibold">05 / GITHUB</span>
           <span className="opacity-40">•</span>
@@ -105,7 +105,7 @@ export default function GithubSection({ onBack }) {
               className="p-5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-[2px] hover:border-[var(--accent)] transition-all flex flex-col justify-between group shadow-xs hover:shadow-md cursor-pointer"
             >
               <div>
-                <div className="flex items-center justify-between font-mono text-[9px] text-[var(--text-secondary)] mb-2">
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[var(--text-secondary)] mb-2">
                   <span className="text-[var(--accent)] font-semibold">{repo.stars}</span>
                   <span>OPEN SOURCE</span>
                 </div>

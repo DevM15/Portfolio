@@ -172,9 +172,17 @@ export default function TypewriterComposer({
       }
     };
     const handleResize = () => requestAnimationFrame(updateCarriageFromMirror);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && lineContainerRef.current
+        ? new ResizeObserver(handleResize)
+        : null;
+    if (resizeObserver && lineContainerRef.current) {
+      resizeObserver.observe(lineContainerRef.current);
+    }
     window.addEventListener('keydown', handleKey);
     window.addEventListener('resize', handleResize);
     return () => {
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('keydown', handleKey);
       window.removeEventListener('resize', handleResize);
     };

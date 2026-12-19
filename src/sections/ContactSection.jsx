@@ -19,24 +19,27 @@ export default function ContactSection({ onOpenMessage }) {
 
   const activateTypewriter = useCallback(() => {
     if (isTypewriterActive) return;
-    const tb = textboxRef.current;
-    const cam = cameraRef.current;
-    if (tb && cam) {
-      const tbRect = tb.getBoundingClientRect();
-      const camRect = cam.getBoundingClientRect();
-      const tbCenterX = tbRect.left + tbRect.width / 2;
-      const tbCenterY = tbRect.top + tbRect.height / 2;
-      const vpCenterX = window.innerWidth / 2;
-      const vpCenterY = window.innerHeight / 2;
+    // Skip camera zoom on narrow viewports so the composer never overflows off-screen
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      const tb = textboxRef.current;
+      const cam = cameraRef.current;
+      if (tb && cam) {
+        const tbRect = tb.getBoundingClientRect();
+        const camRect = cam.getBoundingClientRect();
+        const tbCenterX = tbRect.left + tbRect.width / 2;
+        const tbCenterY = tbRect.top + tbRect.height / 2;
+        const vpCenterX = window.innerWidth / 2;
+        const vpCenterY = window.innerHeight / 2;
 
-      // Smooth framing that uses most of the screen width for the typewriter
-      const scale = Math.min(2.35, Math.max(1.75, (window.innerWidth * 0.78) / Math.max(tbRect.width, 1)));
-      const originX = camRect.left + camRect.width / 2;
-      const originY = camRect.top + camRect.height / 2;
-      const x = vpCenterX - (originX + (tbCenterX - originX) * scale);
-      const y = vpCenterY - (originY + (tbCenterY - originY) * scale);
+        // Smooth framing that uses most of the screen width for the typewriter
+        const scale = Math.min(2.35, Math.max(1.75, (window.innerWidth * 0.78) / Math.max(tbRect.width, 1)));
+        const originX = camRect.left + camRect.width / 2;
+        const originY = camRect.top + camRect.height / 2;
+        const x = vpCenterX - (originX + (tbCenterX - originX) * scale);
+        const y = vpCenterY - (originY + (tbCenterY - originY) * scale);
 
-      setCameraTransform({ x, y, scale });
+        setCameraTransform({ x, y, scale });
+      }
     }
     setIsTypewriterActive(true);
   }, [isTypewriterActive]);
@@ -99,7 +102,7 @@ export default function ContactSection({ onOpenMessage }) {
           deactivateTypewriter();
         }
       }}
-      className="w-full h-full flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-8 md:px-14 max-w-[1540px] mx-auto select-none text-[var(--text-primary)] overflow-hidden"
+      className="w-full h-full flex flex-col justify-start lg:justify-center py-6 pb-20 sm:py-10 lg:pb-10 px-3 sm:px-8 md:px-14 max-w-[1540px] mx-auto text-[var(--text-primary)] overflow-y-auto overscroll-contain"
     >
       {/* Camera Rig: smoothly and gently zooms into the MESSAGE textbox */}
       <motion.div
@@ -130,7 +133,7 @@ export default function ContactSection({ onOpenMessage }) {
               TRANSMISSION TERMINAL
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-display tracking-tight uppercase text-[var(--text-primary)] leading-[0.92]">
+            <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl font-black font-display tracking-tight uppercase text-[var(--text-primary)] leading-[0.94]">
               LET&apos;S ARCHITECT <br />
               <span className="text-[var(--accent)] font-serif italic font-normal lowercase tracking-normal">something</span> RESILIENT.
             </h1>
@@ -147,13 +150,13 @@ export default function ContactSection({ onOpenMessage }) {
               href="mailto:devmistry1501@gmail.com"
               className="group flex items-center justify-between p-3.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] hover:border-[var(--accent)] rounded-[3px] transition-all shadow-xs"
             >
-              <div className="flex items-center gap-3">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
-                <div>
-                  <span className="text-[9px] uppercase tracking-wider text-[var(--text-muted)] block font-semibold">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] block font-semibold">
                     DIRECT DISPATCH
                   </span>
-                  <span className="text-[var(--text-primary)] group-hover:text-[var(--accent)] font-bold text-xs sm:text-sm transition-colors">
+                  <span className="text-[var(--text-primary)] group-hover:text-[var(--accent)] font-bold text-xs sm:text-sm transition-colors break-all sm:break-normal">
                     devmistry1501@gmail.com
                   </span>
                 </div>
@@ -208,26 +211,26 @@ export default function ContactSection({ onOpenMessage }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-[650px] bg-[var(--bg-surface)] border border-[var(--border-primary)] p-6 sm:p-9 rounded-[4px] shadow-2xl"
+            className="relative w-full max-w-[650px] bg-[var(--bg-surface)] border border-[var(--border-primary)] p-4 sm:p-8 md:p-9 rounded-[4px] shadow-2xl"
           >
             {/* Telemetry Stamps (Top Right Header) */}
-            <div className="absolute flex items-center gap-3 pointer-events-none select-none top-6 right-6">
+            <div className="hidden min-[440px]:flex absolute items-center gap-2 sm:gap-3 pointer-events-none select-none top-4 right-4 sm:top-6 sm:right-6">
               {/* Circular Verification Seal Stamp */}
-              <div className="w-16 h-16 rounded-full border border-dashed border-[var(--accent)]/70 text-[var(--accent)] flex flex-col items-center justify-center font-mono text-[7px] font-bold uppercase rotate-[-8deg]">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-dashed border-[var(--accent)]/70 text-[var(--accent)] flex flex-col items-center justify-center font-mono text-[6px] sm:text-[7px] font-bold uppercase rotate-[-8deg]">
                 <span>MUMBAI</span>
-                <span className="text-[6px] tracking-widest opacity-80">VERIFIED</span>
+                <span className="text-[5px] sm:text-[6px] tracking-widest opacity-80">VERIFIED</span>
                 <span>2026</span>
               </div>
 
               {/* Serrated Priority Stamp */}
-              <div className="w-13 h-12 bg-[var(--accent)] text-[#F7F6F2] p-1.5 flex flex-col justify-between items-center border border-dashed border-[#F7F6F2]/60 shadow-xs rotate-[3deg]">
-                <span className="font-mono text-[6px] tracking-wider uppercase font-bold">PRIORITY</span>
-                <span className="text-base leading-none">✉</span>
+              <div className="w-11 h-10 sm:w-13 sm:h-12 bg-[var(--accent)] text-[#F7F6F2] p-1 sm:p-1.5 flex flex-col justify-between items-center border border-dashed border-[#F7F6F2]/60 shadow-xs rotate-[3deg]">
+                <span className="font-mono text-[5.5px] sm:text-[6px] tracking-wider uppercase font-bold">PRIORITY</span>
+                <span className="text-sm sm:text-base leading-none">✉</span>
               </div>
             </div>
 
             {/* Header / Subject */}
-            <div className="mb-6 pr-28">
+            <div className="mb-5 sm:mb-6 pr-0 min-[440px]:pr-28">
 
               <h3 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[var(--text-primary)]">
                 TRANSMISSION BRIEF
@@ -266,7 +269,7 @@ export default function ContactSection({ onOpenMessage }) {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Name / Organization"
-                    className="w-full bg-transparent border-b border-[var(--border-primary)] focus:border-[var(--accent)] pb-1.5 font-mono text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+                    className="w-full bg-transparent border-b border-[var(--border-primary)] focus:border-[var(--accent)] pb-1.5 font-mono text-base sm:text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -280,7 +283,7 @@ export default function ContactSection({ onOpenMessage }) {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="you@company.com"
-                    className="w-full bg-transparent border-b border-[var(--border-primary)] focus:border-[var(--accent)] pb-1.5 font-mono text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+                    className="w-full bg-transparent border-b border-[var(--border-primary)] focus:border-[var(--accent)] pb-1.5 font-mono text-base sm:text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -291,7 +294,7 @@ export default function ContactSection({ onOpenMessage }) {
                   <select
                     value={formData.scope}
                     onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
-                    className="w-full bg-[var(--bg-primary)] border border-[var(--border-primary)] focus:border-[var(--accent)] px-2 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none transition-colors rounded-[2px]"
+                    className="w-full bg-[var(--bg-primary)] border border-[var(--border-primary)] focus:border-[var(--accent)] px-2 py-2 sm:py-1.5 font-mono text-base sm:text-xs text-[var(--text-primary)] focus:outline-none transition-colors rounded-[2px]"
                   >
                     <option value="Full-Stack Web Development">Full-Stack Web Development</option>
                     <option value="Cloud Infrastructure">Cloud Infrastructure</option>

@@ -17,7 +17,7 @@ export default function ThemeToggle() {
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       data-cursor="button"
-      className="group relative flex items-center justify-center w-8 h-8 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:bg-[var(--bg-surface-elevated)] transition-all duration-300 shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+      className="group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:bg-[var(--bg-surface-elevated)] transition-all duration-300 shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
     >
       <div className="relative w-4 h-4 flex items-center justify-center transition-transform duration-500 ease-out group-hover:rotate-45">
         {isDark ? (

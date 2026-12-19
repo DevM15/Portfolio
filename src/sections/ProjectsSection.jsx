@@ -260,6 +260,23 @@ export default function ProjectsSection({ projects = [] }) {
   const libraryHeadingRef = useRef(null);
   const restoreFocusOnClose = useRef(false);
   const reduceMotion = useReducedMotion();
+  const [isDesktopCrate, setIsDesktopCrate] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return window.matchMedia('(min-width: 1024px)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event) => setIsDesktopCrate(event.matches);
+    setIsDesktopCrate(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -435,11 +452,11 @@ export default function ProjectsSection({ projects = [] }) {
       setIsDropTarget(false);
     };
 
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
     };
   }, [isPointOverPlayer, loadProject]);
 
@@ -526,16 +543,16 @@ export default function ProjectsSection({ projects = [] }) {
   }, [currentProject, handleEject, handleStep]);
 
   return (
-    <section className="relative mx-auto flex h-full min-h-0 w-full max-w-[1720px] flex-col items-center justify-center overflow-y-auto px-3 py-2 text-[var(--text-primary)] sm:px-6 sm:py-4 md:px-10">
+    <section className="relative mx-auto flex h-full min-h-0 w-full max-w-[1720px] flex-col items-center justify-start lg:justify-center overflow-y-auto overscroll-contain px-3 py-3 pb-20 sm:px-6 sm:py-4 md:px-10 lg:pb-4 text-[var(--text-primary)]">
       {/* Unified Console Box containing Crate + Smooth Center Preview Screen + 3D CD Player */}
       <div
         className={`flex w-full flex-col items-stretch gap-3 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-surface)]/95 p-3 shadow-[0_28px_64px_-24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-4 lg:flex-row lg:items-center lg:gap-4 ${
           currentProject ? 'max-w-[1620px]' : 'max-w-7xl md:p-5'
         }`}
       >
-        {/* LEFT: Theme-aware Stacked CD Crate Box */}
+        {/* LEFT: Theme-aware CD List (mobile/tablet) + Stacked 3D CD Crate Box (lg+) */}
         <section
-          className={`relative flex max-h-[calc(100vh-168px)] flex-col overflow-hidden self-center w-full shrink-0 rounded-xl border-[5px] border-[var(--border-primary)] bg-[var(--bg-primary)] p-2.5 shadow-[inset_0_6px_18px_rgba(0,0,0,0.22)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-3 ${
+          className={`relative flex max-h-[42dvh] lg:max-h-[calc(100dvh-152px)] flex-col overflow-hidden self-center w-full shrink-0 rounded-xl border-[3px] lg:border-[5px] border-[var(--border-primary)] bg-[var(--bg-primary)] p-2 shadow-[inset_0_6px_18px_rgba(0,0,0,0.22)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-3 ${
             currentProject ? 'lg:w-[312px]' : 'lg:w-[54%]'
           }`}
         >
@@ -566,27 +583,44 @@ export default function ProjectsSection({ projects = [] }) {
           )}
 
           {githubProjects.length ? (
-            <div
-              onMouseLeave={() => setHoveredProjectId(null)}
-              style={{ perspective: '1100px' }}
-              className="no-scrollbar relative z-10 flex flex-1 flex-col overflow-hidden px-1.5 pt-2 pb-2"
-            >
-              {availableProjects.map((project, idx) => (
-                <DiscTile
-                  key={project.id}
-                  index={idx}
-                  isLast={idx === availableProjects.length - 1}
-                  project={project}
-                  isExpanded={hoveredProjectId === project.id}
-                  isBeingDragged={heldDisc?.project?.id === project.id}
-                  onHoverStart={() => setHoveredProjectId(project.id)}
-                  onHoverEnd={() => setHoveredProjectId((cur) => (cur === project.id ? null : cur))}
-                  onSelect={loadProject}
-                  onDrag={handleDiscDrag}
-                  onPointerHoldStart={handlePointerHoldStart}
-                />
-              ))}
-            </div>
+            isDesktopCrate ? (
+              /* 3D Overlapping CD Crate on desktop (lg+) */
+              <div
+                onMouseLeave={() => setHoveredProjectId(null)}
+                style={{ perspective: '1100px' }}
+                className="no-scrollbar relative z-10 flex flex-1 flex-col overflow-hidden px-1.5 pt-2 pb-2"
+              >
+                {availableProjects.map((project, idx) => (
+                  <DiscTile
+                    key={project.id}
+                    index={idx}
+                    isLast={idx === availableProjects.length - 1}
+                    project={project}
+                    isExpanded={hoveredProjectId === project.id}
+                    isBeingDragged={heldDisc?.project?.id === project.id}
+                    onHoverStart={() => setHoveredProjectId(project.id)}
+                    onHoverEnd={() => setHoveredProjectId((cur) => (cur === project.id ? null : cur))}
+                    onSelect={loadProject}
+                    onDrag={handleDiscDrag}
+                    onPointerHoldStart={handlePointerHoldStart}
+                  />
+                ))}
+              </div>
+            ) : (
+              /* Compact scrollable disc list on phones & portrait tablets */
+              <div className="relative z-10 flex flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain pr-0.5">
+                {availableProjects.map((project, idx) => (
+                  <DiscTile
+                    key={`compact-${project.id}`}
+                    index={idx}
+                    compact
+                    project={project}
+                    onSelect={loadProject}
+                    onDrag={handleDiscDrag}
+                  />
+                ))}
+              </div>
+            )
           ) : (
             <p className="relative z-10 flex flex-1 items-center justify-center px-4 text-center text-sm text-[#A2ADA0]">
               {githubStatus === 'loading'
@@ -622,13 +656,14 @@ export default function ProjectsSection({ projects = [] }) {
                   : { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
               }
               transition={{ duration: reduceMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-              className="flex min-h-[420px] min-w-0 max-h-[calc(100vh-168px)] flex-1 flex-col overflow-hidden rounded-xl shadow-2xl lg:h-[calc(100vh-168px)]"
+              className="fixed inset-3 top-[68px] z-50 flex flex-col overflow-hidden rounded-xl shadow-2xl lg:static lg:inset-auto lg:top-auto lg:z-auto lg:min-h-[420px] lg:min-w-0 lg:max-h-[calc(100dvh-152px)] lg:h-[calc(100dvh-152px)] lg:flex-1"
             >
               <LargeProjectBrowser
                 key={currentProject.id}
                 project={currentProject}
                 onPrev={() => handleStep(-1)}
                 onNext={() => handleStep(1)}
+                onClose={handleEject}
                 currentIndex={currentIndex}
                 totalProjects={githubProjects.length}
               />

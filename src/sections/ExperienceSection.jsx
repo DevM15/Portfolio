@@ -37,11 +37,11 @@ export default function ExperienceSection() {
   return (
     <section
       aria-label="Experience timeline"
-      className="w-full h-full flex flex-col justify-between px-4 py-3 md:px-6 md:py-4 max-w-[1220px] mx-auto select-none text-[var(--text-primary)]"
+      className="w-full min-h-full lg:h-full flex flex-col justify-start lg:justify-between px-3 py-4 pb-16 sm:px-4 md:px-6 md:py-4 max-w-[1220px] mx-auto text-[var(--text-primary)]"
     >
       {/* Floating Editorial Header (no 03, no tabs, no back button) */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1">
-        <h2 className="font-display text-4xl sm:text-[3.2rem] font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1 shrink-0">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.2rem] font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
           <KineticLine delay={0.02}>
             Experience{' '}
             <span className="font-serif italic font-semibold normal-case tracking-normal text-[var(--accent)]">
@@ -108,7 +108,7 @@ export default function ExperienceSection() {
         </aside>
 
         {/* Right 8 Columns: Active Role Glass Stage */}
-        <div className="about-glass-tile lg:col-span-8 rounded-[6px] p-5 md:p-6 flex flex-col justify-between min-h-0 overflow-hidden">
+        <div className="about-glass-tile lg:col-span-8 rounded-[6px] p-4 sm:p-5 md:p-6 flex flex-col justify-between min-h-0 overflow-visible lg:overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.article
               key={activeRole.id || activeRole.company}
@@ -145,10 +145,10 @@ export default function ExperienceSection() {
                 )}
 
                 {activeRole.metrics && activeRole.metrics.length > 0 && (
-                  <div className="mt-4 pt-3.5 border-t border-[var(--border-primary)]/45 grid grid-cols-3 gap-4 max-w-xl">
+                  <div className="mt-4 pt-3.5 border-t border-[var(--border-primary)]/45 grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 sm:gap-4 max-w-xl">
                     {activeRole.metrics.slice(0, 3).map((metric) => (
                       <div key={metric.label}>
-                        <div className="font-display text-4xl sm:text-[2.4rem] font-bold leading-none text-[var(--accent)] tabular-nums">
+                        <div className="font-display text-3xl sm:text-4xl lg:text-[2.4rem] font-bold leading-none text-[var(--accent)] tabular-nums">
                           {metric.value}
                         </div>
                         <div className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">

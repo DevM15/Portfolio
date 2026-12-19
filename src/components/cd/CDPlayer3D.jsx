@@ -120,7 +120,8 @@ export default function CDPlayer3D({
       return undefined;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isSmallViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallViewport ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = isDark ? 1.12 : 1.05;
@@ -375,7 +376,7 @@ export default function CDPlayer3D({
       {/* Pure 3D WebGL Viewport — all controls & VFD live directly on the deck */}
       <div
         className={`relative w-full overflow-hidden ${
-          compact ? 'h-[210px]' : 'h-[400px] sm:h-[440px]'
+          compact ? 'h-[190px] sm:h-[210px]' : 'h-[250px] sm:h-[340px] lg:h-[420px]'
         }`}
       >
         {webglReady ? (

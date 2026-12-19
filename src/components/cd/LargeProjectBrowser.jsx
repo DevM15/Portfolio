@@ -12,6 +12,7 @@ export default function LargeProjectBrowser({
   project,
   onPrev = () => {},
   onNext = () => {},
+  onClose = null,
   currentIndex = 0,
   totalProjects = 12,
 }) {
@@ -61,13 +62,13 @@ export default function LargeProjectBrowser({
           )}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1.5">
           {project.liveUrl && (
             <button
               type="button"
               onClick={toggleViewMode}
               aria-label={`Switch to ${isLive ? 'screenshot' : 'live'} preview`}
-              className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1 font-mono text-[9px] font-semibold uppercase text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 sm:py-1 font-mono text-[10px] sm:text-[9px] font-semibold uppercase text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               {isLive ? 'Image' : 'Live'}
             </button>
@@ -77,7 +78,7 @@ export default function LargeProjectBrowser({
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1 font-mono text-[9px] font-semibold uppercase text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+              className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 sm:py-1 font-mono text-[10px] sm:text-[9px] font-semibold uppercase text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
             >
               Source ↗
             </a>
@@ -87,10 +88,20 @@ export default function LargeProjectBrowser({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1 font-mono text-[9px] font-semibold uppercase text-white transition-opacity hover:opacity-90"
+              className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1.5 sm:py-1 font-mono text-[10px] sm:text-[9px] font-semibold uppercase text-white transition-opacity hover:opacity-90"
             >
               Open ↗
             </a>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close project preview"
+              className="lg:hidden rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              ✕
+            </button>
           )}
         </div>
       </header>

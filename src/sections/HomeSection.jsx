@@ -8,7 +8,23 @@ export default function HomeSection({
   phaseIndex = 10,
 }) {
   const [introStep, setIntroStep] = useState('big_dm'); // 'big_dm' -> 'settled_dm_greeting'
+  const [bigDmScale, setBigDmScale] = useState(() => {
+    if (typeof window === 'undefined') return 1.85;
+    if (window.innerWidth < 640) return 0.92;
+    if (window.innerWidth < 1024) return 1.3;
+    return 1.85;
+  });
   const containerRef = useRef(null);
+
+  useEffect(() => {
+    const updateScale = () => {
+      if (window.innerWidth < 640) setBigDmScale(0.92);
+      else if (window.innerWidth < 1024) setBigDmScale(1.3);
+      else setBigDmScale(1.85);
+    };
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
 
   // Intro choreographic flow:
   // 1. First show DM in big size in center with slow, elegant drawing animation (0 - 5.4s)
@@ -93,12 +109,61 @@ export default function HomeSection({
       </AnimatePresence>
 
       {/* ==================== 2. EDITORIAL HERO EXHIBITION STAGE ==================== */}
-      <div className="relative w-full max-w-[1440px] h-full flex flex-col justify-center items-center py-4">
+      <div className="relative w-full max-w-[1440px] h-full flex flex-col justify-center items-center py-2 sm:py-4">
 
-        {/* --- MAIN HERO ROW: CENTERED PORTRAIT WITH ONLY THE BIG IDENTITY CARD --- */}
-        <div className="relative z-20 flex items-center justify-center w-full min-h-[580px]">
+        {/* --- MAIN HERO ROW: CENTERED PORTRAIT + RESPONSIVE BIG IDENTITY CARD --- */}
+        <div className="relative z-20 flex flex-col lg:flex-row items-center justify-center w-full flex-1 min-h-0 gap-3 sm:gap-4 lg:gap-0">
 
-          {/* ==================== ONLY HOVERING CARD: BIG NAME CARD (BOTTOM RIGHT) ==================== */}
+          {/* ==================== CENTRAL PROFILE IDENTITY ==================== */}
+          <div className="z-20 flex flex-col items-center justify-center shrink-0">
+            <div className="relative w-[min(70vw,360px)] sm:w-[min(46vw,380px)] lg:w-[min(28vw,400px)] aspect-[3/4] max-h-[50dvh] sm:max-h-[58dvh] lg:max-h-[70dvh] flex items-center justify-center">
+
+              {/* Background ambient framing glow */}
+              <div
+                className={`absolute -inset-4 bg-gradient-to-b from-[var(--border-subtle)]/40 via-transparent to-[var(--border-subtle)]/20 rounded-lg pointer-events-none transition-opacity duration-700 ${isCardFlipped ? 'opacity-100' : 'opacity-0'
+                  }`}
+              />
+
+              {/* The Central DM Identity Card (Transitions smoothly in 3D into the hero portrait) */}
+              <motion.div
+                data-cursor="profile"
+                animate={{
+                  y: isProfileTrans
+                    ? 0
+                    : isGreetingExit
+                      ? 0
+                      : introStep === 'settled_dm_greeting' && isGreetingPhase
+                        ? -42
+                        : 0,
+                  scale: isProfileTrans
+                    ? 1
+                    : isCardFormed
+                      ? 1.0
+                      : introStep === 'big_dm' && isGreetingPhase
+                        ? bigDmScale
+                        : 0.95,
+                }}
+                transition={{
+                  duration: isGreetingExit ? 0.8 : introStep === 'settled_dm_greeting' ? 1.3 : 0.9,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="relative z-30 flex items-center justify-center w-full h-full cursor-pointer"
+                onClick={() => {
+                  if (isFullySettled && onOpenSection) onOpenSection('about');
+                }}
+              >
+                <DMIdentityCard
+                  flipDeg={isCardFlipped ? 180 : 0}
+                  isFramed={isCardFormed}
+                  isLifted={isCardFlipped && !isFullySettled}
+                  onOpenSection={isFullySettled ? onOpenSection : null}
+                />
+              </motion.div>
+
+            </div>
+          </div>
+
+          {/* ==================== BIG NAME CARD (STACKED BELOW PORTRAIT ON < LG, FLOATING BOTTOM-RIGHT ON LG+) ==================== */}
           <motion.div
             initial={{ opacity: 0, x: 70, y: 40, scale: 0.88 }}
             animate={{
@@ -117,22 +182,22 @@ export default function HomeSection({
                 ease: 'easeInOut',
               },
             }}
-            className="absolute z-30 pointer-events-auto right-4 sm:right-8 md:right-12 lg:right-16 xl:right-24 bottom-6 sm:bottom-12"
+            className="relative lg:absolute z-30 pointer-events-auto w-full max-w-[330px] sm:max-w-[390px] lg:max-w-[420px] lg:right-8 xl:right-20 lg:bottom-8 shrink-0"
           >
-            <div className="w-[300px] sm:w-[360px] md:w-[420px] p-5 sm:p-6 rounded-2xl bg-white/10 backdrop-blur-[2px] border border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
+            <div className="w-full p-3.5 sm:p-5 md:p-6 rounded-2xl bg-[var(--bg-surface)]/40 lg:bg-white/10 backdrop-blur-sm lg:backdrop-blur-[2px] border border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
               {/* Header: Role and Base */}
-              <div className="flex items-center justify-between font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[var(--text-secondary)] border-b border-[var(--border-subtle)] pb-2 mb-2">
-                <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-                  <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+              <div className="flex items-center justify-between gap-2 font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[var(--text-secondary)] border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2 mb-1.5 sm:mb-2">
+                <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)] truncate">
+                  <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
                   FULL STACK DEVELOPER
                 </span>
-                <span className="text-[var(--accent)] font-semibold">
+                <span className="text-[var(--accent)] font-semibold shrink-0">
                   MUMBAI · 19°N
                 </span>
               </div>
 
               {/* Animated Interactive TechText Component for DEV MISTRY */}
-              <div className="w-full h-[54px] sm:h-[64px] md:h-[72px] relative flex items-center justify-center -my-1">
+              <div className="w-full h-[46px] sm:h-[58px] md:h-[70px] relative flex items-center justify-center -my-1">
                 <TechText
                   text="DEV MISTRY"
                   fontFamily='"Cormorant Garamond", "Bodoni Moda", Georgia, serif'
@@ -160,55 +225,6 @@ export default function HomeSection({
               </div>
             </div>
           </motion.div>
-
-          {/* ==================== CENTRAL PROFILE IDENTITY ==================== */}
-          <div className="z-20 flex flex-col items-center justify-center">
-            <div className="relative w-[280px] sm:w-[320px] md:w-[360px] lg:w-[400px] h-[400px] sm:h-[450px] md:h-[500px] lg:h-[550px] flex items-center justify-center">
-
-              {/* Background ambient framing glow */}
-              <div
-                className={`absolute -inset-4 bg-gradient-to-b from-[var(--border-subtle)]/40 via-transparent to-[var(--border-subtle)]/20 rounded-lg pointer-events-none transition-opacity duration-700 ${isCardFlipped ? 'opacity-100' : 'opacity-0'
-                  }`}
-              />
-
-              {/* The Central DM Identity Card (Transitions smoothly in 3D into the hero portrait) */}
-              <motion.div
-                data-cursor="profile"
-                animate={{
-                  y: isProfileTrans
-                    ? 0
-                    : isGreetingExit
-                      ? 0
-                      : introStep === 'settled_dm_greeting' && isGreetingPhase
-                        ? -42
-                        : 0,
-                  scale: isProfileTrans
-                    ? 1
-                    : isCardFormed
-                      ? 1.0
-                      : introStep === 'big_dm' && isGreetingPhase
-                        ? 1.85
-                        : 0.95,
-                }}
-                transition={{
-                  duration: isGreetingExit ? 0.8 : introStep === 'settled_dm_greeting' ? 1.3 : 0.9,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="relative z-30 flex items-center justify-center w-full h-full cursor-pointer"
-                onClick={() => {
-                  if (isFullySettled && onOpenSection) onOpenSection('about');
-                }}
-              >
-                <DMIdentityCard
-                  flipDeg={isCardFlipped ? 180 : 0}
-                  isFramed={isCardFormed}
-                  isLifted={isCardFlipped && !isFullySettled}
-                  onOpenSection={isFullySettled ? onOpenSection : null}
-                />
-              </motion.div>
-
-            </div>
-          </div>
 
         </div>
 

@@ -287,6 +287,10 @@ export default function App() {
 
   const handleContactMouseMove = (e) => {
     if (!contactCardRef.current) return;
+    if (typeof window !== 'undefined') {
+      if (window.matchMedia('(hover: none)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    }
     const rect = contactCardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -359,7 +363,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans transition-colors duration-400 select-none">
+    <div className="relative w-full h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans transition-colors duration-400">
       {/* ==================== 1. VANTA.JS TOPOLOGY ANIMATED BACKGROUND ==================== */}
       <VantaTopologyBackground
         isRevealed={isAtLeast(TRANSITION_PHASES.BACKGROUND_TRANSFORM)}
@@ -393,19 +397,26 @@ export default function App() {
           y: isAtLeast(TRANSITION_PHASES.NAVIGATION_REVEAL) ? 0 : -24,
         }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-40 h-[72px] px-6 sm:px-10 md:px-14 flex items-center justify-between uppercase font-sans text-[var(--text-primary)] pointer-events-none bg-[var(--bg-primary)]/85 backdrop-blur-md border-b border-[var(--border-primary)] shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] transition-colors duration-400"
+        className="fixed top-0 left-0 right-0 z-40 h-[60px] sm:h-[72px] px-3 sm:px-8 md:px-14 pt-[env(safe-area-inset-top,0px)] flex items-center justify-between uppercase font-sans text-[var(--text-primary)] pointer-events-none bg-[var(--bg-primary)]/85 backdrop-blur-md border-b border-[var(--border-primary)] shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] transition-colors duration-400"
       >
-        <div className="w-full max-w-[1720px] mx-auto flex items-center justify-between">
+        <div className="w-full max-w-[1720px] mx-auto flex items-center justify-between gap-2">
           {/* Left: Portfolio edition */}
-          <div className="flex items-center gap-3 font-mono uppercase pointer-events-auto sm:gap-4">
-            <span className="text-[var(--text-primary)] font-bold text-base sm:text-lg tracking-wider font-mono">
-              PORTFOLIO <span className="text-[var(--accent)]">/</span> 2026
+          <div className="flex items-center shrink-0 font-mono uppercase pointer-events-auto">
+            <span className="text-[var(--text-primary)] font-bold text-xs min-[420px]:text-sm sm:text-lg tracking-wider font-mono whitespace-nowrap">
+              <span className="hidden min-[440px]:inline">PORTFOLIO</span>
+              <span className="min-[440px]:hidden">DM</span>{' '}
+              <span className="text-[var(--accent)]">/</span>{' '}
+              <span className="hidden sm:inline">2026</span>
+              <span className="sm:hidden">26</span>
             </span>
           </div>
 
           {/* Navigation Controls: Segmented Pill Nav + Theme Toggle */}
-          <div className="flex items-center gap-3 pointer-events-auto sm:gap-4">
-            <nav className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-full bg-[var(--bg-surface)]/90 border border-[var(--border-primary)] shadow-xs">
+          <div className="flex items-center gap-1.5 sm:gap-4 pointer-events-auto min-w-0">
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-full bg-[var(--bg-surface)]/90 border border-[var(--border-primary)] shadow-xs"
+            >
               {NAV_SECTIONS.map((sec, idx) => {
                 const isActive =
                   (sec.id === 'home' && !['projects', 'contact'].includes(currentViewId)) ||
@@ -421,7 +432,7 @@ export default function App() {
                       y: isAtLeast(TRANSITION_PHASES.NAVIGATION_REVEAL) ? 0 : -12,
                     }}
                     transition={{ duration: 0.5, delay: 0.3 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                    className={`px-3.5 sm:px-4.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-[13px] font-mono font-semibold tracking-wider transition-all duration-300 cursor-pointer ${isActive && !contactOpen
+                    className={`px-2.5 min-[400px]:px-3 sm:px-4 py-1.5 rounded-full text-[10px] min-[400px]:text-[11px] sm:text-[13px] font-mono font-semibold tracking-wide sm:tracking-wider transition-all duration-300 cursor-pointer whitespace-nowrap ${isActive && !contactOpen
                       ? 'bg-[var(--accent)] text-[#F7F6F2] shadow-xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
                       }`}
@@ -447,7 +458,7 @@ export default function App() {
       </motion.header>
 
       {/* ==================== HORIZONTAL EXHIBITION STAGE ==================== */}
-      <main className="relative w-full h-[calc(100vh-72px)] mt-[72px] mb-0 overflow-hidden flex items-center justify-center z-10">
+      <main className="relative w-full h-[calc(100vh-60px)] supports-[height:100dvh]:h-[calc(100dvh-60px)] sm:h-[calc(100vh-72px)] sm:supports-[height:100dvh]:h-[calc(100dvh-72px)] mt-[60px] sm:mt-[72px] mb-0 overflow-hidden flex items-center justify-center z-10">
         <AnimatePresence mode="wait" custom={direction}>
           {currentViewId === 'home' && (
             /* 01 HOME (Hero + Horizontal Scroll Exhibition Rooms) */
@@ -458,7 +469,7 @@ export default function App() {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full"
+              className="w-full h-full"
             >
               <HorizontalScrollExhibition
                 onOpenSection={(secId) => navigateToView(secId)}
@@ -593,15 +604,15 @@ export default function App() {
           scale: isAtLeast(TRANSITION_PHASES.DECORATION_SETTLEMENT) ? 1 : 0.85,
         }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="fixed z-40 pointer-events-auto bottom-6 right-6 md:right-10"
+        className="fixed z-40 pointer-events-auto bottom-[max(1rem,env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:bottom-6 sm:right-6 md:right-10"
       >
         <button
           onClick={() => setOpenInfo(true)}
           data-cursor="button"
-          className="px-5 py-2.5 rounded-full border border-white/50 bg-white/10 backdrop-blur-[2px] hover:border-[var(--accent)] hover:text-[var(--accent)] text-sm sm:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-lg flex items-center gap-2"
+          className="px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full border border-white/50 bg-[var(--bg-surface)]/45 sm:bg-white/10 backdrop-blur-sm sm:backdrop-blur-[2px] hover:border-[var(--accent)] hover:text-[var(--accent)] text-xs sm:text-sm md:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.08)] hover:shadow-lg flex items-center gap-1.5 sm:gap-2"
         >
           <span>INFO</span>
-          <span className="text-[var(--accent)] font-bold text-base">↗</span>
+          <span className="text-[var(--accent)] font-bold text-sm sm:text-base">↗</span>
         </button>
       </motion.div>
 
@@ -610,13 +621,13 @@ export default function App() {
       {/* ==================== CONTACT MODAL DIALOG ==================== */}
       <AnimatePresence>
         {contactOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-6 overflow-hidden">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setContactOpen(false)}
-              className="absolute inset-0 bg-black/75 backdrop-blur-md"
+              className="fixed inset-0 bg-black/75 backdrop-blur-md"
             />
 
             <motion.div
@@ -625,7 +636,7 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.94, y: 20 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               style={{ perspective: '1200px' }}
-              className="relative z-10 w-full max-w-xl"
+              className="relative z-10 w-full max-w-xl my-auto"
             >
               <div
                 ref={contactCardRef}
@@ -636,7 +647,7 @@ export default function App() {
                   transition: 'transform 0.12s ease-out',
                   transformStyle: 'preserve-3d',
                 }}
-                className="w-full bg-[#111513] text-[#F1EFE8] p-8 md:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.85)] border border-[#2A302C] rounded-[2px]"
+                className="w-full max-h-[90dvh] overflow-y-auto overscroll-contain bg-[#111513] text-[#F1EFE8] p-5 sm:p-8 md:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.85)] border border-[#2A302C] rounded-[2px]"
               >
                 <div className="flex items-center justify-between pb-6 border-b border-[#2A302C]">
                   <div>
@@ -664,7 +675,7 @@ export default function App() {
                       <input
                         type="text"
                         placeholder="Name"
-                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
+                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-base sm:text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
                       />
                     </div>
                     <div>
@@ -674,7 +685,7 @@ export default function App() {
                       <input
                         type="email"
                         placeholder="Email address"
-                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
+                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-base sm:text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
                       />
                     </div>
                   </div>
@@ -687,7 +698,7 @@ export default function App() {
                       <input
                         type="text"
                         placeholder="Company name"
-                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
+                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-base sm:text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
                       />
                     </div>
                     <div>
@@ -697,7 +708,7 @@ export default function App() {
                       <input
                         type="text"
                         placeholder="Full-Stack, Cloud, AI Swarm..."
-                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
+                        className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-base sm:text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans rounded-none"
                       />
                     </div>
                   </div>
@@ -709,7 +720,7 @@ export default function App() {
                     <textarea
                       rows={3}
                       placeholder="Project details, timeline, and architectural targets..."
-                      className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans resize-none rounded-none"
+                      className="w-full bg-[#0B0D0C] border-b border-[#2A302C] px-3 py-2 text-base sm:text-sm text-[#F7F6F2] placeholder-[#788477]/60 focus:outline-none focus:border-[#788477] transition-all font-sans resize-none rounded-none"
                     />
                   </div>
 
@@ -742,24 +753,24 @@ export default function App() {
       {/* ==================== ENGINEERING SPECIFICATION INFO MODAL ==================== */}
       <AnimatePresence>
         {openInfo && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/60 dark:bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/60 dark:bg-black/80 backdrop-blur-md overflow-y-auto overscroll-contain">
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 20 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-5xl h-[min(94vh,860px)] bg-[var(--bg-surface)] border border-[var(--border-primary)] p-6 md:p-10 shadow-2xl text-[var(--text-primary)] flex flex-col justify-between overflow-hidden rounded-[6px]"
+              className="relative w-full max-w-5xl max-h-[92dvh] sm:h-[min(92dvh,860px)] bg-[var(--bg-surface)] border border-[var(--border-primary)] p-4 sm:p-6 md:p-10 shadow-2xl text-[var(--text-primary)] flex flex-col justify-between overflow-y-auto overscroll-contain rounded-[6px] my-auto"
             >
               {/* Top Header Row with DEV MISTRY & Spinning 360 Close Button */}
-              <div className="relative z-10 flex items-start justify-between shrink-0">
-                <h2 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-[var(--text-primary)] uppercase font-display leading-[0.88]">
+              <div className="relative z-10 flex items-start justify-between gap-3 shrink-0">
+                <h2 className="text-3xl min-[400px]:text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-[var(--text-primary)] uppercase font-display leading-[0.9]">
                   DEV MISTRY
                 </h2>
 
                 <button
                   onClick={() => setOpenInfo(false)}
                   aria-label="Close specification"
-                  className="group relative p-2 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors cursor-pointer bg-transparent border-0 outline-none"
+                  className="group relative p-2 shrink-0 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors cursor-pointer bg-transparent border-0 outline-none"
                 >
                   <span className="block text-2xl font-mono leading-none transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-[360deg]">
                     ✕
@@ -768,7 +779,7 @@ export default function App() {
               </div>
 
               {/* Specimen Main Content: flex-1 space evenly across card height */}
-              <div className="relative z-10 flex flex-col justify-between flex-1 gap-3 py-2 overflow-hidden sm:py-4 sm:gap-4">
+              <div className="relative z-10 flex flex-col justify-between flex-1 gap-3 py-3 sm:py-4 sm:gap-4 min-h-0">
                 {/* Top Section: Role & Manifesto */}
                 <div className="space-y-2 shrink-0">
                   <div className="flex items-center gap-2">

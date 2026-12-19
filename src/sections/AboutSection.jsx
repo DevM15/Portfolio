@@ -56,11 +56,11 @@ export default function AboutSection() {
   return (
     <section
       aria-label="About me"
-      className="w-full h-full flex flex-col justify-center px-4 py-2 md:px-6 md:py-3 max-w-[1220px] mx-auto select-none text-[var(--text-primary)]"
+      className="w-full min-h-full flex flex-col justify-start lg:justify-center px-3 py-4 pb-16 sm:px-4 md:px-6 md:py-3 max-w-[1220px] mx-auto text-[var(--text-primary)]"
     >
       {/* Floating Editorial Header (no box, no 02, no name) */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-1">
-        <h2 className="font-display text-4xl sm:text-[3.2rem] font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[3.2rem] font-extrabold uppercase tracking-tight text-[var(--text-primary)] leading-none">
           <KineticLine delay={0.02}>
             About{' '}
             <span className="font-serif italic font-semibold normal-case tracking-normal text-[var(--accent)]">
@@ -87,7 +87,7 @@ export default function AboutSection() {
                 Craft &amp; Focus
               </span>
 
-              <h3 className="mt-1.5 font-display text-2xl sm:text-[32px] font-bold tracking-tight leading-[1.12] text-[var(--text-primary)]">
+              <h3 className="mt-1.5 font-display text-xl sm:text-2xl lg:text-[32px] font-bold tracking-tight leading-[1.15] text-[var(--text-primary)]">
                 <KineticLine delay={0.1}>
                   I build full-stack web apps from database schema to live deploy.
                 </KineticLine>

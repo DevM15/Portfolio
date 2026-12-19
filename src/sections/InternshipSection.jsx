@@ -25,9 +25,9 @@ const INTERNSHIPS = [
 
 export default function InternshipSection({ onBack }) {
   return (
-    <div className="w-full h-full flex flex-col justify-between py-12 px-6 md:px-16 max-w-[1500px] mx-auto select-none text-[var(--text-primary)]">
+    <div className="w-full h-full overflow-y-auto overscroll-contain flex flex-col justify-start lg:justify-between py-6 pb-20 sm:py-10 md:py-12 px-4 sm:px-6 md:px-16 max-w-[1500px] mx-auto text-[var(--text-primary)]">
       {/* Top Section Metadata */}
-      <div className="flex items-center justify-between font-mono text-[11px] tracking-wider text-[var(--text-secondary)] uppercase border-b border-[var(--border-primary)] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-wider text-[var(--text-secondary)] uppercase border-b border-[var(--border-primary)] pb-4 shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-[var(--accent)] font-semibold">02 / INTERNSHIP</span>
           <span className="opacity-40">•</span>
@@ -52,10 +52,10 @@ export default function InternshipSection({ onBack }) {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: idx * 0.12 }}
-            className="p-8 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-[2px] flex flex-col justify-between shadow-xs hover:border-[var(--accent)] transition-colors"
+            className="p-5 sm:p-8 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-[2px] flex flex-col justify-between shadow-xs hover:border-[var(--accent)] transition-colors"
           >
             <div>
-              <div className="flex items-center justify-between font-mono text-[9px] tracking-wider text-[var(--text-secondary)] uppercase mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-[var(--text-secondary)] uppercase mb-3">
                 <span className="text-[var(--accent)] font-semibold">{intern.badge}</span>
                 <span>{intern.period}</span>
               </div>

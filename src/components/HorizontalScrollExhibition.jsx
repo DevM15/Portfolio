@@ -34,6 +34,10 @@ export default function HorizontalScrollExhibition({
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef(0);
+  const dragStartYRef = useRef(0);
+  const dragAxisRef = useRef(null); // null | 'x' | 'y'
+  const dragStartProgressRef = useRef(0);
+  const dragPointerIdRef = useRef(null);
   const dragLastTimeRef = useRef(0);
   const dragVelocityRef = useRef(0);
   const progressTargetRef = useRef(0);
@@ -161,32 +165,65 @@ export default function HorizontalScrollExhibition({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [snapToStep, isInteractive]);
 
-  // Pointer drag interactions
+  // Pointer drag interactions with axis-locking so vertical touch scroll works effortlessly
   const handlePointerDown = (e) => {
     if (!isInteractive) return;
-    // Only left click drags
-    if (e.button !== 0) return;
+    // Only primary mouse button or touch drags
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     // Don't drag if clicking buttons, links, or inputs
     if (e.target.closest('button, a, input, select, textarea, [data-cursor="button"]')) return;
 
     clearTimeout(snapTimerRef.current);
-    setIsDragging(true);
     dragStartRef.current = e.clientX;
+    dragStartYRef.current = e.clientY;
+    dragAxisRef.current = null;
+    dragStartProgressRef.current = Math.round(progressTargetRef.current);
+    dragPointerIdRef.current = e.pointerId;
     dragLastTimeRef.current = performance.now();
     dragVelocityRef.current = 0;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+
+    // Only capture mouse immediately; let touch decide between vertical scroll and horizontal swipe
+    if (e.pointerType === 'mouse') {
+      setIsDragging(true);
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
   };
 
   const handlePointerMove = (e) => {
-    if (!isDragging) return;
+    if (dragPointerIdRef.current !== e.pointerId) return;
+
+    const totalDx = e.clientX - dragStartRef.current;
+    const totalDy = e.clientY - dragStartYRef.current;
+
+    // Lock gesture axis after a small movement threshold
+    if (dragAxisRef.current === null) {
+      if (Math.abs(totalDx) < 8 && Math.abs(totalDy) < 8) return;
+      if (Math.abs(totalDy) >= Math.abs(totalDx) && e.pointerType !== 'mouse') {
+        // User is scrolling vertically inside a card — release control to native scroll
+        dragAxisRef.current = 'y';
+        dragPointerIdRef.current = null;
+        return;
+      }
+      dragAxisRef.current = 'x';
+      setIsDragging(true);
+    }
+
+    if (dragAxisRef.current !== 'x') return;
+
     const now = performance.now();
     const dt = Math.max(1, now - dragLastTimeRef.current);
     const deltaX = e.clientX - dragStartRef.current;
     dragStartRef.current = e.clientX;
     dragLastTimeRef.current = now;
 
-    // Convert pixel delta to card index progress (unclamped for infinite loop)
-    const progressDelta = -deltaX / 860;
+    // Responsive swipe divisor so a short thumb flick easily switches rooms on phones
+    const isTouch = e.pointerType !== 'mouse';
+    const vpWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    const divisor = isTouch
+      ? Math.max(200, Math.min(vpWidth * 0.62, 420))
+      : Math.max(360, Math.min(vpWidth * 0.55, 760));
+
+    const progressDelta = -deltaX / divisor;
     const nextTarget = progressTargetRef.current + progressDelta;
     dragVelocityRef.current = progressDelta / dt;
     progressTargetRef.current = nextTarget;
@@ -194,15 +231,34 @@ export default function HorizontalScrollExhibition({
   };
 
   const handlePointerUp = (e) => {
-    if (!isDragging) return;
+    if (dragPointerIdRef.current !== e.pointerId && !isDragging) return;
+    const wasHorizontal = dragAxisRef.current === 'x';
+    dragPointerIdRef.current = null;
+    dragAxisRef.current = null;
     setIsDragging(false);
+
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    // Snap to nearest card with subtle flick velocity bias
-    const projected = progressTargetRef.current + dragVelocityRef.current * 140;
+
+    if (!wasHorizontal) {
+      dragVelocityRef.current = 0;
+      return;
+    }
+
+    const startStep = dragStartProgressRef.current;
+    const moved = progressTargetRef.current - startStep;
+    const velocity = dragVelocityRef.current;
     dragVelocityRef.current = 0;
-    snapToStep(projected);
+
+    // Easy threshold: >= 16% of a card width or a gentle flick advances the room
+    if (moved > 0.16 || velocity > 0.0008) {
+      snapToStep(startStep + 1);
+    } else if (moved < -0.16 || velocity < -0.0008) {
+      snapToStep(startStep - 1);
+    } else {
+      snapToStep(startStep);
+    }
   };
 
   return (
@@ -212,7 +268,7 @@ export default function HorizontalScrollExhibition({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-[calc(100vh-128px)] overflow-hidden flex flex-col justify-between select-none touch-none ${isInteractive && isDragging ? 'cursor-grabbing' : isInteractive ? 'cursor-grab' : 'cursor-default'
+      className={`relative w-full h-full overflow-hidden flex flex-col justify-between select-none touch-pan-y ${isInteractive && isDragging ? 'cursor-grabbing' : isInteractive ? 'cursor-grab' : 'cursor-default'
         }`}
       style={{ perspective: 1200 }}
     >
@@ -246,7 +302,48 @@ export default function HorizontalScrollExhibition({
         </div>
       </div>
 
-      {/* ==================== 3. BOTTOM GALLERY HUD ==================== */}
+      {/* ==================== 3. BOTTOM GALLERY HUD (Room Dots & Touch Nav) ==================== */}
+      {isInteractive && (
+        <div className="relative z-30 flex items-center justify-center gap-2 sm:gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-1 shrink-0 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => snapToStep(Math.round(progressTargetRef.current) - 1)}
+            aria-label="Previous room"
+            className="w-8 h-8 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)]/80 backdrop-blur-sm flex items-center justify-center text-xs font-mono text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer sm:w-7 sm:h-7"
+          >
+            ←
+          </button>
+
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)]/75 backdrop-blur-sm">
+            {WORKSPACE_ROOMS.map((room, idx) => {
+              const active = idx === activeCardIndex;
+              return (
+                <button
+                  key={room.id}
+                  type="button"
+                  onClick={() => goToCard(idx)}
+                  aria-label={`Go to ${room.title}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    active
+                      ? 'w-5 bg-[var(--accent)]'
+                      : 'w-2 bg-[var(--text-muted)]/60 hover:bg-[var(--text-secondary)]'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => snapToStep(Math.round(progressTargetRef.current) + 1)}
+            aria-label="Next room"
+            className="w-8 h-8 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)]/80 backdrop-blur-sm flex items-center justify-center text-xs font-mono text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer sm:w-7 sm:h-7"
+          >
+            →
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -319,7 +416,7 @@ function WorkspaceCard({
         zIndex,
         transformStyle: 'preserve-3d',
       }}
-      className={`absolute w-[min(94vw,1260px)] h-[min(calc(100vh-165px),640px)] rounded-[4px] transition-[border-color,background-color,box-shadow] duration-500 overflow-hidden will-change-transform ${isFramelessCard || isIntroCard
+      className={`absolute w-[min(94vw,1260px)] h-[min(calc(100dvh-132px),680px)] sm:h-[min(calc(100dvh-152px),660px)] rounded-[4px] transition-[border-color,background-color,box-shadow] duration-500 overflow-hidden will-change-transform ${isFramelessCard || isIntroCard
         ? 'border-transparent bg-transparent shadow-none pointer-events-auto'
         : isActive
           ? 'border-[var(--border-primary)] bg-[var(--bg-surface)]/95 shadow-2xl pointer-events-auto'
@@ -327,7 +424,7 @@ function WorkspaceCard({
         }`}
     >
       {/* Internal Room Content Viewport */}
-      <div className="relative w-full h-full overflow-y-auto no-scrollbar">
+      <div className="relative w-full h-full overflow-y-auto overscroll-contain no-scrollbar">
         {room.id === 'hero' ? (
           <HomeSection
             onOpenSection={onOpenSection}
