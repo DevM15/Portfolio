@@ -1,18 +1,6 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
-/**
- * DigitalCD:
- * Realistic Compact Disc (CD) visual component.
- * Features:
- * - Transparent polycarbonate center ring with clamping area & hub.
- * - Precision center hole with metallic inner ring.
- * - Iridescent holographic specular reflections that react to angle.
- * - Circular printed artwork label on top half with silk-screened project details.
- * - Micro radial data pits/grooves simulating authentic physical optical media.
- * - Optional continuous smooth rotation when loaded and playing.
- * - Full drag-and-drop support with Framer Motion layoutId and drag mechanics.
- */
 export default function DigitalCD({
   project,
   size = 180,
@@ -20,177 +8,112 @@ export default function DigitalCD({
   isSelected = false,
   isDraggable = true,
   onDragStart = () => {},
+  onDrag = () => {},
   onDragEnd = () => {},
-  onClick = () => {},
   layoutId = null,
   className = '',
   style = {},
 }) {
-  const accentColor = project?.accent || project?.color || '#B96F52';
-  const labelRadius = Math.round(size * 0.42);
-  const centerHoleSize = Math.max(16, Math.round(size * 0.18));
-  const innerRingSize = Math.max(26, Math.round(size * 0.36));
+  const accentColor = project?.accent || project?.color || '#98745F';
+  const labelSize = Math.round(size * 0.72);
+  const hubSize = Math.max(19, Math.round(size * 0.18));
+  const reduceMotion = useReducedMotion();
+  const canPointerDrag = typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: fine)').matches;
 
   return (
     <motion.div
       layoutId={layoutId}
-      drag={isDraggable}
-      dragSnapToOrigin={true}
+      drag={isDraggable && canPointerDrag}
+      dragSnapToOrigin
       whileDrag={{
-        scale: 1.12,
-        rotate: 6,
-        zIndex: 999,
+        scale: 1.08,
+        rotate: 5,
+        zIndex: 20,
         cursor: 'grabbing',
-        filter: 'drop-shadow(0 25px 35px rgba(0,0,0,0.45)) drop-shadow(0 0 16px var(--accent))',
+        filter: 'drop-shadow(0 16px 22px rgba(30, 25, 20, 0.3))',
       }}
       onDragStart={onDragStart}
+      onDrag={onDrag}
       onDragEnd={onDragEnd}
-      onClick={onClick}
-      data-cursor="drag"
-      className={`relative select-none rounded-full flex items-center justify-center flex-shrink-0 cursor-grab active:cursor-grabbing will-change-transform ${className}`}
+      data-cursor={isDraggable ? 'drag' : undefined}
+      className={`relative flex shrink-0 select-none items-center justify-center rounded-full cursor-grab active:cursor-grabbing ${className}`}
       style={{
-        width: `${size}px`,
-        height: `${size}px`,
+        width: size,
+        height: size,
         filter: isSelected
-          ? 'drop-shadow(0 18px 30px rgba(0,0,0,0.35)) drop-shadow(0 0 10px var(--accent))'
-          : 'drop-shadow(0 10px 20px rgba(0,0,0,0.22))',
-        transition: 'filter 0.3s ease',
+          ? 'drop-shadow(0 8px 12px rgba(35, 29, 22, 0.23))'
+          : 'drop-shadow(0 5px 8px rgba(35, 29, 22, 0.18))',
         ...style,
       }}
+      aria-hidden="true"
     >
-      {/* ==================== 1. OPTICAL DISC BASE WITH PRISMATIC REFLECTION ==================== */}
       <div
-        className="relative w-full h-full rounded-full overflow-hidden flex items-center justify-center border border-white/20"
+        className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-white/80"
         style={{
-          background: `
-            radial-gradient(circle at 50% 50%, #ECE9E2 0%, #D8D2C4 55%, #C2BAA8 100%)
-          `,
-          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.4), inset 0 0 12px rgba(0,0,0,0.25)',
-          animation: isSpinning ? 'spin 2.8s linear infinite' : 'none',
+          background: 'radial-gradient(circle at 50% 50%, #faf9f5 0%, #e7e5df 58%, #c8c8c2 100%)',
+          boxShadow: 'inset 0 0 0 1px rgba(73, 72, 66, 0.16), inset 0 0 16px rgba(54, 53, 48, 0.18)',
+          animation: isSpinning && !reduceMotion ? 'spin 3.2s linear infinite' : 'none',
         }}
       >
-        {/* Holographic Prismatic Specular Rainbow Sheen */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-40 mix-blend-color-dodge"
+          className="pointer-events-none absolute inset-0 opacity-50"
           style={{
-            background: `
-              conic-gradient(
-                from 45deg at 50% 50%,
-                rgba(255, 0, 128, 0.35) 0deg,
-                rgba(0, 200, 255, 0.4) 60deg,
-                rgba(255, 220, 0, 0.4) 120deg,
-                rgba(0, 255, 150, 0.35) 180deg,
-                rgba(255, 0, 200, 0.4) 240deg,
-                rgba(0, 180, 255, 0.35) 300deg,
-                rgba(255, 0, 128, 0.35) 360deg
-              )
-            `,
+            background: 'conic-gradient(from 25deg, transparent 0deg, rgba(255,255,255,.82) 48deg, rgba(181,205,202,.3) 93deg, transparent 135deg, rgba(255,255,255,.55) 210deg, transparent 270deg, rgba(211,192,166,.25) 320deg, transparent 360deg)',
           }}
         />
-
-        {/* Micro Optical Radial Data Pits / Track Lines */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none opacity-30"
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {[96, 92, 88, 84, 80, 76, 72, 68, 64, 60, 56, 52, 48].map((r, i) => (
-            <circle
-              key={r}
-              cx="100"
-              cy="100"
-              r={r}
-              stroke={i % 2 === 0 ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.15)'}
-              strokeWidth="0.5"
-            />
-          ))}
-        </svg>
-
-        {/* ==================== 2. PRINTED SILK-SCREEN TOP ARTWORK ==================== */}
-        {/* Semi-circular or arc printed surface showing project branding */}
         <div
-          className="absolute inset-0 m-auto rounded-full overflow-hidden pointer-events-none"
+          className="pointer-events-none absolute inset-[4%] rounded-full border border-white/60 opacity-80"
+          style={{ boxShadow: 'inset 0 0 0 1px rgba(115, 117, 111, 0.12)' }}
+        />
+        <div
+          className="relative flex flex-col justify-between overflow-hidden rounded-full border border-white/50 text-white"
           style={{
-            width: `${labelRadius * 2}px`,
-            height: `${labelRadius * 2}px`,
-            clipPath: 'polygon(0% 0%, 100% 0%, 100% 70%, 50% 88%, 0% 70%)',
-            background: `linear-gradient(135deg, ${accentColor} 0%, #151916 100%)`,
-            opacity: 0.92,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            width: labelSize,
+            height: labelSize,
+            background: `linear-gradient(145deg, ${accentColor} 0%, #242927 100%)`,
+            boxShadow: '0 2px 6px rgba(24, 27, 24, 0.24)',
           }}
         >
-          {/* Faint Project Artwork Image Blend */}
           {project?.image && (
             <img
               src={project.image}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50"
+              draggable="false"
+              className="absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-screen"
             />
           )}
-
-          {/* Printed Minimal Typographic Specs */}
-          <div className="absolute inset-0 p-2.5 flex flex-col justify-between text-white/95 select-none font-mono">
-            <div className="flex items-center justify-between text-[7px] tracking-wider uppercase font-semibold">
-              <span className="bg-black/40 px-1 py-0.5 rounded-[1px]">CD {project?.num || '01'}</span>
-              <span className="opacity-80">{project?.year || '2026'}</span>
-            </div>
-
-            <div className="text-center my-auto px-1">
-              <div className="text-[9px] font-display font-black tracking-tight uppercase truncate drop-shadow-sm">
-                {project?.title || 'UNTITLED'}
-              </div>
-              <div className="text-[6.5px] opacity-75 truncate tracking-wider font-mono">
-                {project?.category || 'SYSTEM'}
-              </div>
-            </div>
-
-            <div className="text-[6px] tracking-widest text-center opacity-70 uppercase font-mono">
-              DIGITAL COMPACT DISC · STEREO
-            </div>
+          <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/35" />
+          <div
+            className="absolute inset-x-1 top-[12%] z-[1] truncate text-center font-display font-bold uppercase tracking-tight"
+            style={{ fontSize: Math.max(5, Math.round(size * 0.075)) }}
+            title={project?.title || 'Untitled'}
+          >
+            {project?.title || 'Untitled'}
+          </div>
+          <div className="absolute inset-x-1 bottom-[12%] z-[1] truncate text-center font-mono uppercase tracking-[0.12em] opacity-80"
+            style={{ fontSize: Math.max(4, Math.round(size * 0.04)) }}
+          >
+            {project?.category || 'PORTFOLIO'}
           </div>
         </div>
 
-        {/* ==================== 3. TRANSPARENT POLYCARBONATE CENTER HUB ==================== */}
-        {/* Transparent clamping area */}
         <div
-          className="absolute rounded-full flex items-center justify-center border border-white/50 pointer-events-none"
+          className="absolute flex items-center justify-center rounded-full border border-white/80"
           style={{
-            width: `${innerRingSize}px`,
-            height: `${innerRingSize}px`,
-            background: 'radial-gradient(circle at 45% 45%, rgba(255,255,255,0.7) 0%, rgba(220,215,205,0.4) 60%, rgba(180,175,165,0.6) 100%)',
-            boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.35), 0 0 4px rgba(0,0,0,0.2)',
+            width: hubSize,
+            height: hubSize,
+            background: 'radial-gradient(circle at 40% 35%, rgba(255,255,255,.96), rgba(207,209,204,.78) 58%, rgba(140,145,140,.62))',
+            boxShadow: '0 1px 5px rgba(30,32,28,.26), inset 0 0 0 1px rgba(70,73,68,.22)',
           }}
         >
-          {/* Inner Polycarbonate Mirror Ring */}
-          <div
-            className="rounded-full border border-black/20 flex items-center justify-center"
-            style={{
-              width: `${Math.round(innerRingSize * 0.72)}px`,
-              height: `${Math.round(innerRingSize * 0.72)}px`,
-              background: 'rgba(255,255,255,0.35)',
-            }}
-          >
-            {/* Center Spindle Hole (Physical void) */}
-            <div
-              className="rounded-full bg-[var(--bg-primary)] border border-black/40 shadow-inner flex items-center justify-center"
-              style={{
-                width: `${centerHoleSize}px`,
-                height: `${centerHoleSize}px`,
-              }}
-            >
-              <div className="w-1.5 h-1.5 rounded-full bg-black/25" />
-            </div>
-          </div>
+          <span
+            className="rounded-full border border-black/25 bg-[var(--bg-primary)]"
+            style={{ width: Math.max(8, Math.round(size * 0.07)), height: Math.max(8, Math.round(size * 0.07)) }}
+          />
         </div>
-
-        {/* Glossy Plastic Sheen Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none rounded-full"
-          style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 45%, rgba(255,255,255,0.15) 100%)',
-          }}
-        />
+        <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-white/35 via-transparent to-white/10" />
       </div>
     </motion.div>
   );

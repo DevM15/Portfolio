@@ -2,39 +2,32 @@ import { motion } from 'framer-motion';
 
 const MILESTONES = [
   {
-    year: '2022',
-    stage: 'LEARNING',
-    focus: 'FOUNDATIONS',
-    headline: 'ALGORITHMS & CORE WEB',
-    description: 'Mastered JavaScript, data structures, and foundational front-end paradigms.',
-  },
-  {
     year: '2023',
-    stage: 'BUILDING',
-    focus: 'FULL-STACK SYSTEMS',
-    headline: 'REACTIVE PLATFORMS',
-    description: 'Developed complete microservices using React, FastAPI, and relational PostgreSQL storage.',
-  },
-  {
-    year: '2024',
-    stage: 'CLOUD',
-    focus: 'DEVOPS & AWS',
-    headline: 'INFRASTRUCTURE AS CODE',
-    description: 'Architected declarative cloud deployments on AWS with Terraform, Docker, and CI/CD meshes.',
+    stage: 'EDUCATION',
+    focus: 'B.TECH STUDENT',
+    headline: 'ST. FRANCIS INSTITUTE',
+    description: 'Started the Bachelor of Technology in Electronics and Telecommunication Engineering. Current CGPA: 8.47.',
   },
   {
     year: '2025',
-    stage: 'AI SYSTEMS',
-    focus: 'NEURAL & RAG',
-    headline: 'INTELLIGENT TELEMETRY',
-    description: 'Engineered real-time neural observation pipelines and vector-based semantic retrieval engines.',
+    stage: 'INTERNSHIP',
+    focus: 'FULL-STACK SYSTEMS',
+    headline: 'DIGITAL GURUJI',
+    description: 'Built a Shopify AI extension with Node.js and LLM APIs. Tested across 5+ stores and 8+ themes.',
+  },
+  {
+    year: '2025',
+    stage: 'LEADERSHIP',
+    focus: 'ISTE SFIT',
+    headline: 'TECHNICAL EXECUTIVE',
+    description: 'Built and launched the official ISTE SFIT community website and participated in college and research competitions.',
   },
   {
     year: '2026',
-    stage: 'AGENTIC SWARMS',
-    focus: 'AUTONOMOUS REASONING',
-    headline: 'MCP & CONSENSUS RUNTIMES',
-    description: 'Pioneering decentralized multi-agent execution fabrics with deterministic self-correction.',
+    stage: 'INTERNSHIP',
+    focus: 'CLIENT DELIVERY',
+    headline: 'HORIZON VIEW',
+    description: 'Engineered a six-module CRM and shipped responsive client websites with on-time delivery and zero missed deadlines.',
   },
 ];
 
@@ -103,7 +96,7 @@ export default function JourneySection({ onBack }) {
       {/* Bottom Section Metadata */}
       <div className="flex items-center justify-between font-mono text-[10px] tracking-wider text-[var(--text-secondary)] uppercase border-t border-[var(--border-primary)] pt-4">
         <span>ARCHITECTURAL TIMELINE</span>
-        <span>2022 — 2026</span>
+        <span>2023 - 2026</span>
       </div>
     </div>
   );

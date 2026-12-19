@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { preloadImages } from './assetPreloader';
 
 export const TRANSITION_PHASES = {
   INTRO: 'INTRO',                                 // 0 - 7400ms: Big DM drawing (0-5.4s) + scaled-down DM with "Hello, I'm Dev." outline & fill + subtitle reading pause
@@ -51,10 +52,15 @@ export function useTransitionTimeline() {
 
   const timelineStartRef = useRef(performance.now());
 
-  // Preload authentic profile photograph
+  // Preload core local portfolio images during initial load
   useEffect(() => {
-    const img = new Image();
-    img.src = '/img/dev_pic.png';
+    preloadImages([
+      '/img/dev_pic.png',
+      '/img/dev_portrait.jpg',
+      '/img/project2.png',
+      '/img/navjeevan.png',
+      '/img/sfit.png',
+    ]);
   }, []);
 
   useEffect(() => {

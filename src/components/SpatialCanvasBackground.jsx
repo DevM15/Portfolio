@@ -175,7 +175,7 @@ export default function SpatialCanvasBackground({ sectionIndex = 0, isRevealed =
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [sectionIndex]);
+  }, []);
 
   return (
     <canvas

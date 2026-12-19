@@ -1,315 +1,480 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import DigitalCD from '../components/cd/DigitalCD';
+import DigitalCDPlayer from '../components/cd/DigitalCDPlayer';
 import LargeProjectBrowser from '../components/cd/LargeProjectBrowser';
-import VinylRecord from '../components/vinyl/VinylRecord';
-import SonyCDPPlayer from '../components/cd/SonyCDPPlayer';
 
-export default function ProjectsSection({
-  projects = [],
-}) {
+const GITHUB_REPOS_URL = 'https://api.github.com/users/DevM15/repos?type=owner&sort=pushed&per_page=100';
+
+function repoNameFromUrl(url = '') {
+  return url.split('/').filter(Boolean).pop()?.toLowerCase() || '';
+}
+
+function mergeGitHubProjects(repositories, curatedProjects) {
+  const curatedByName = new Map(
+    curatedProjects.map((project) => [repoNameFromUrl(project.githubUrl), project]),
+  );
+  const publicProjects = repositories
+    .filter((repo) => !repo.private && !repo.fork && !repo.archived)
+    .map((repo) => {
+      const curated = curatedByName.get(repo.name.toLowerCase());
+      const remoteTags = [...new Set([repo.language, ...(repo.topics || [])].filter(Boolean))]
+        .map((tag) => tag.toUpperCase());
+      const createdYear = repo.created_at?.slice(0, 4);
+
+      return {
+        ...curated,
+        id: curated?.id || String(repo.id),
+        title: curated?.title || repo.name.replace(/[-_]/g, ' '),
+        description: curated?.description || repo.description || `${repo.name} GitHub repository.`,
+        year: createdYear || curated?.year,
+        category: curated?.category || remoteTags[0] || 'PROJECT',
+        image: curated?.image || `https://opengraph.githubassets.com/1/${repo.full_name}`,
+        liveUrl: repo.homepage?.trim() || curated?.liveUrl || null,
+        githubUrl: repo.html_url,
+        tags: curated?.tags?.length ? curated.tags : remoteTags,
+        color: curated?.color || '#64756C',
+        accent: curated?.accent || '#788477',
+      };
+    });
+
+  const remoteByName = new Map(
+    publicProjects.map((project) => [repoNameFromUrl(project.githubUrl), project]),
+  );
+  const orderedCurated = curatedProjects
+    .map((project) => remoteByName.get(repoNameFromUrl(project.githubUrl)))
+    .filter(Boolean);
+  const curatedNames = new Set(curatedByName.keys());
+  const additionalProjects = publicProjects.filter(
+    (project) => !curatedNames.has(repoNameFromUrl(project.githubUrl)),
+  );
+
+  return [...orderedCurated, ...additionalProjects].map((project, index) => ({
+    ...project,
+    num: String(index + 1).padStart(2, '0'),
+  }));
+}
+
+function DiscTile({ project, compact = false, onSelect, onDrag }) {
+  const dragged = useRef(false);
+  const reduceMotion = useReducedMotion();
+
+  const handleClick = (event) => {
+    if (dragged.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      dragged.current = false;
+      return;
+    }
+    onSelect(project, event);
+  };
+
+  const handleDragEnd = (event, info) => {
+    onDrag('end', project, info);
+    window.setTimeout(() => {
+      dragged.current = false;
+    }, 0);
+  };
+
+  return (
+    <motion.button
+      type="button"
+      onClick={handleClick}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      className={`group flex rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+        compact ? 'w-full items-center gap-2 p-2 text-left' : 'flex-col items-center p-2 text-center'
+      } border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-primary)] hover:bg-[var(--bg-surface-elevated)]`}
+      aria-label={`Load ${project.title}`}
+      data-cursor="pointer"
+    >
+      <DigitalCD
+        project={project}
+        size={compact ? 48 : 74}
+        isDraggable
+        onDragStart={() => {
+          dragged.current = true;
+          onDrag('start');
+        }}
+        onDrag={(event, info) => onDrag('move', project, info)}
+        onDragEnd={handleDragEnd}
+        className={compact ? 'shrink-0' : ''}
+      />
+      <span className={`${compact ? 'min-w-0 flex-1' : 'mt-2 w-full'} block`}>
+        <span className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          <span>DISC {project.num || '01'}</span>
+          <span>{project.year || ''}</span>
+        </span>
+        <span className="mt-1 block min-h-[2.4em] line-clamp-2 whitespace-normal break-words font-display text-[11px] font-semibold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+          {project.title}
+        </span>
+        <span className="mt-0.5 block truncate font-mono text-[8px] uppercase tracking-wide text-[var(--text-secondary)]">
+          {project.category}
+        </span>
+      </span>
+    </motion.button>
+  );
+}
+
+export default function ProjectsSection({ projects = [] }) {
+  const [githubProjects, setGithubProjects] = useState(projects);
+  const [githubStatus, setGithubStatus] = useState('loading');
+  const [githubError, setGithubError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [previewVinyl, setPreviewVinyl] = useState(null);
-  const [isTrayOpen, setIsTrayOpen] = useState(true); // Plate starts OUT waiting for a disc
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isDropTarget, setIsDropTarget] = useState(false);
+  const playerRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const libraryHeadingRef = useRef(null);
+  const restoreFocusOnClose = useRef(false);
+  const reduceMotion = useReducedMotion();
 
-  // Projects list
-  const currentProject = useMemo(() => {
-    if (!selectedProjectId) return null;
-    return projects.find((p) => p.id === selectedProjectId) || projects[0];
-  }, [projects, selectedProjectId]);
-
-  const currentIndex = useMemo(() => {
-    if (!currentProject) return 0;
-    return projects.findIndex((p) => p.id === currentProject.id);
-  }, [projects, currentProject]);
-
-  // Select / Mount a Vinyl Record with motorized bottom plate
-  const handleSelectRecord = useCallback((project) => {
-    setIsPlaying(true);
-    // 1. Put selected record onto the already extended plate
-    setPreviewVinyl(project);
-
-    // 2. Wait for disc to settle on plate, then plate retracts inside
-    setTimeout(() => {
-      setIsTrayOpen(false); // Retracts plate in!
-
-      // 3. Open full inspection preview once plate is smoothly inside
-      setTimeout(() => {
-        setSelectedProjectId(project.id);
-      }, 650);
-    }, 600);
-  }, []);
-
-  // Eject Vinyl back to collection: Reset and keep plate out ready for next selection
-  const handleEject = useCallback(() => {
-    setSelectedProjectId(null);
-    setIsTrayOpen(true); // Plate comes back out ready
-  }, []);
-
-  const handleNextRecord = useCallback(() => {
-    if (projects.length === 0) return;
-    const nextIdx = (currentIndex + 1) % projects.length;
-    setSelectedProjectId(projects[nextIdx].id);
-    setPreviewVinyl(projects[nextIdx]);
-    setIsPlaying(true);
-  }, [currentIndex, projects]);
-
-  const handlePrevRecord = useCallback(() => {
-    if (projects.length === 0) return;
-    const prevIdx = (currentIndex - 1 + projects.length) % projects.length;
-    setSelectedProjectId(projects[prevIdx].id);
-    setPreviewVinyl(projects[prevIdx]);
-    setIsPlaying(true);
-  }, [currentIndex, projects]);
-
-  // Keyboard navigation
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const controller = new AbortController();
+    let active = true;
 
-      if (e.key === 'ArrowRight' && selectedProjectId) {
-        handleNextRecord();
-      } else if (e.key === 'ArrowLeft' && selectedProjectId) {
-        handlePrevRecord();
-      } else if (e.key === 'Escape' && selectedProjectId) {
+    async function syncPublicRepositories() {
+      setGithubStatus('loading');
+      try {
+        const response = await fetch(GITHUB_REPOS_URL, {
+          headers: { Accept: 'application/vnd.github+json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`GitHub returned ${response.status}`);
+        }
+
+        const repositories = await response.json();
+        if (!Array.isArray(repositories)) {
+          throw new Error('GitHub returned an invalid repository list');
+        }
+
+        if (active) {
+          setGithubProjects(mergeGitHubProjects(repositories, projects));
+          setGithubError('');
+          setGithubStatus('success');
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('Unable to sync public GitHub repositories.', error);
+        if (active) {
+          setGithubProjects(projects);
+          setGithubError('GitHub is unavailable. Showing saved project details instead.');
+          setGithubStatus('error');
+        }
+      }
+    }
+
+    syncPublicRepositories();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [projects, retryCount]);
+
+  const currentProject = useMemo(
+    () => githubProjects.find((project) => project.id === selectedProjectId) || null,
+    [githubProjects, selectedProjectId],
+  );
+  const currentIndex = currentProject
+    ? githubProjects.findIndex((project) => project.id === currentProject.id)
+    : -1;
+  const availableProjects = useMemo(
+    () => githubProjects.filter((project) => project.id !== currentProject?.id),
+    [currentProject, githubProjects],
+  );
+
+  const loadProject = useCallback((project) => {
+    restoreFocusOnClose.current = false;
+    setSelectedProjectId(project.id);
+    setIsPlaying(true);
+    setIsDropTarget(false);
+  }, []);
+
+  const isPointOverPlayer = useCallback((point) => {
+    const bounds = playerRef.current?.getBoundingClientRect();
+    return Boolean(
+      bounds &&
+      point &&
+      point.x >= bounds.left &&
+      point.x <= bounds.right &&
+      point.y >= bounds.top &&
+      point.y <= bounds.bottom
+    );
+  }, []);
+
+  const handleDiscDrag = useCallback((phase, project, info) => {
+    if (phase === 'start') {
+      setIsDropTarget(false);
+      return;
+    }
+
+    const overPlayer = isPointOverPlayer(info?.point);
+    setIsDropTarget(phase === 'move' && overPlayer);
+    if (phase === 'end') {
+      if (overPlayer && project) loadProject(project);
+      setIsDropTarget(false);
+    }
+  }, [isPointOverPlayer, loadProject]);
+
+  const handleEject = useCallback(() => {
+    restoreFocusOnClose.current = true;
+    setSelectedProjectId(null);
+    setIsPlaying(false);
+    setIsDropTarget(false);
+  }, []);
+
+  const handleStep = useCallback((direction) => {
+    if (!currentProject || githubProjects.length < 2) return;
+    const nextIndex = (currentIndex + direction + githubProjects.length) % githubProjects.length;
+    loadProject(githubProjects[nextIndex]);
+  }, [currentIndex, currentProject, githubProjects, loadProject]);
+
+  useEffect(() => {
+    if (!currentProject) {
+      if (restoreFocusOnClose.current) {
+        libraryHeadingRef.current?.focus();
+        restoreFocusOnClose.current = false;
+      }
+      return undefined;
+    }
+
+    closeButtonRef.current?.focus();
+    const appRoot = document.getElementById('root');
+    const wasRootInert = Boolean(appRoot?.inert);
+    const previousBodyOverflow = document.body.style.overflow;
+    if (appRoot) appRoot.inert = true;
+    document.body.style.overflow = 'hidden';
+
+    const handleDialogTab = (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = dialogRef.current?.querySelectorAll(
+        'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleDialogTab);
+    return () => {
+      window.removeEventListener('keydown', handleDialogTab);
+      if (appRoot) appRoot.inert = wasRootInert;
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [currentProject]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && currentProject) {
         handleEject();
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        setIsPlaying((prev) => !prev);
+        return;
+      }
+
+      const target = event.target;
+      const isTyping = target instanceof HTMLElement && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName)
+      );
+      if (isTyping) return;
+
+      if (event.key === 'ArrowRight' && currentProject) {
+        handleStep(1);
+      } else if (event.key === 'ArrowLeft' && currentProject) {
+        handleStep(-1);
+      } else if (event.key === ' ' && currentProject) {
+        event.preventDefault();
+        setIsPlaying((playing) => !playing);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedProjectId, handleNextRecord, handlePrevRecord, handleEject]);
+  }, [currentProject, handleEject, handleStep]);
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-center py-2 sm:py-4 px-3 sm:px-6 md:px-10 max-w-[1720px] mx-auto select-none overflow-hidden text-[var(--text-primary)]">
-      {/* ==================== MAIN INTERACTIVE STAGE ==================== */}
-      <div className="relative flex-1 w-full my-2 overflow-hidden flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          {!selectedProjectId ? (
-            /* -------------------- STATE 1: VINYL GALLERY (LEFT) + TURNTABLE PLAYER (RIGHT) -------------------- */
-            <motion.div
-              key="vinyl-gallery-player-layout"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center overflow-y-auto lg:overflow-hidden no-scrollbar py-2"
-            >
-              {/* LEFT / CENTER (COL 1-7): VINYL RECORD GALLERY CARD CONTAINER */}
-              <div
-                className="lg:col-span-7 h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-primary)]/80 p-4 sm:p-6 shadow-xl relative"
-                style={{
-                  background:
-                    'linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-elevated) 60%, var(--bg-surface) 100%)',
-                  boxShadow:
-                    '0 20px 45px -15px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.02)',
-                }}
+    <section className="relative mx-auto flex h-full min-h-0 w-full max-w-[1720px] flex-col overflow-y-auto px-3 py-2 text-[var(--text-primary)] sm:px-6 sm:py-4 md:px-10">
+      <div
+        aria-hidden={Boolean(currentProject)}
+        inert={Boolean(currentProject)}
+        className="grid min-h-0 flex-1 w-full max-w-7xl grid-cols-1 gap-4 py-2 md:mx-auto md:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.8fr)]"
+      >
+        <section className="relative flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3 shadow-lg sm:p-5 md:min-h-0">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-30"
+            style={{
+              backgroundImage: 'radial-gradient(var(--border-primary) 0.7px, transparent 0.7px)',
+              backgroundSize: '22px 22px',
+            }}
+          />
+          <header className="relative z-10 flex items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--accent)]">Project library</p>
+              <h2
+                ref={libraryHeadingRef}
+                tabIndex="-1"
+                className="mt-1 font-display text-xl font-semibold tracking-tight focus:outline-none sm:text-2xl"
               >
-                {/* Subtle architectural background grid & micro-texture */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-40"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(var(--border-primary) 0.75px, transparent 0.75px), linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px)',
-                    backgroundSize: '24px 24px, 72px 72px, 72px 72px',
-                  }}
-                />
+                Choose a project
+              </h2>
+            </div>
+            <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+              {githubProjects.length} {githubProjects.length === 1 ? 'disc' : 'discs'}
+            </span>
+          </header>
 
-                {/* Ambient radial accent spotlight behind gallery */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-15 blur-2xl"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 45% 45%, var(--accent) 0%, transparent 65%)',
-                  }}
-                />
-
-                {/* Gallery Header Strip */}
-                <div className="relative z-10 flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
-                  <div className="flex items-center gap-2 font-mono text-[9px] tracking-wider uppercase text-[var(--text-secondary)]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                    <span className="font-semibold text-[var(--text-primary)]">VINYL CRATE</span>
-                    <span className="text-[var(--text-muted)]">•</span>
-                    <span>{projects.length} PRESSINGS</span>
-                  </div>
-                  <span className="font-mono text-[8.5px] text-[var(--accent)] font-semibold uppercase tracking-wider">
-                    CLICK RECORD TO MOUNT ↗
-                  </span>
-                </div>
-
-                {/* Vinyl Record Grid */}
-                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 p-2 items-center justify-items-center my-2">
-                  {projects.map((project) => {
-                    const isSelectedInDeck = previewVinyl?.id === project.id;
-                    return (
-                      <motion.div
-                        key={project.id}
-                        onClick={() => handleSelectRecord(project)}
-                        onMouseEnter={() => setPreviewVinyl(project)}
-                        data-cursor="pointer"
-                        whileHover={{ scale: 1.06, y: -4, rotate: 6 }}
-                        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                        className={`group relative flex flex-col items-center cursor-pointer p-2.5 rounded-xl border transition-all duration-300 w-full ${isSelectedInDeck
-                            ? 'border-[var(--accent)] bg-[var(--bg-surface-elevated)] shadow-md'
-                            : 'border-[var(--border-subtle)] hover:border-[var(--border-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)]'
-                          }`}
-                      >
-                        {/* Vinyl Record Body */}
-                        <div className="relative transition-transform duration-300 drop-shadow-md group-hover:drop-shadow-2xl">
-                          <VinylRecord
-                            project={project}
-                            size={110}
-                            isSpinning={isSelectedInDeck && isPlaying}
-                            isSelected={isSelectedInDeck}
-                            isHoverable={true}
-                          />
-                        </div>
-
-                        {/* Title & Metadata */}
-                        <div className="w-full text-center mt-2.5 space-y-0.5">
-                          <div className="font-mono text-[8px] text-[var(--accent)] font-semibold tracking-wider uppercase">
-                            SIDE A · VOL. {project.num}
-                          </div>
-                          <h4 className="font-display font-bold text-xs uppercase text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate max-w-[120px]">
-                            {project.title}
-                          </h4>
-                          <span className="font-mono text-[7px] text-[var(--text-muted)] truncate block uppercase">
-                            {project.category}
-                          </span>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-
-                {/* Footer hint */}
-                <div className="relative z-10 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between font-mono text-[8px] text-[var(--text-muted)] uppercase">
-                  <span>33 ⅓ RPM STEREO AUDIO</span>
-                  <span>CLICK ANY RECORD TO PLAY LIVE SITE</span>
-                </div>
-              </div>
-
-              {/* RIGHT (COL 8-12): REALISTIC SONY CDP VINTAGE HI-FI DECK */}
-              <div className="lg:col-span-5 h-full flex flex-col items-center justify-center p-2">
-                <SonyCDPPlayer
-                  activeProject={previewVinyl || projects[0]}
-                  isPlaying={isPlaying}
-                  onTogglePlay={() => setIsPlaying(!isPlaying)}
-                  onNext={handleNextRecord}
-                  onPrev={handlePrevRecord}
-                  isTrayOpen={isTrayOpen}
-                  onToggleTray={() => setIsTrayOpen(!isTrayOpen)}
-                  compact={false}
-                />
-              </div>
-            </motion.div>
-          ) : (
-            /* -------------------- STATE 2: ACTIVE PROJECT INSPECTION (EXPANSIVE PREVIEW) -------------------- */
-            <motion.div
-              key="active-project-inspection"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full flex flex-col lg:flex-row gap-5 items-stretch overflow-hidden py-1"
-            >
-              {/* ==================== LEFT: VERTICAL VINYL COLLECTION RACK ==================== */}
-              <div className="w-full lg:w-[260px] flex-shrink-0 flex flex-col rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3 overflow-hidden shadow-sm">
-                <div className="flex items-center justify-between font-mono text-[8.5px] tracking-wider uppercase text-[var(--text-secondary)] border-b border-[var(--border-subtle)] pb-2 mb-2">
-                  <span>RECORD RACK</span>
-                  <button
-                    onClick={handleEject}
-                    data-cursor="button"
-                    className="text-[var(--accent)] hover:underline font-semibold cursor-pointer"
-                  >
-                    ALL RECORDS ⏏
-                  </button>
-                </div>
-
-                {/* Vertical Vinyl items */}
-                <div className="flex-1 space-y-2 overflow-y-auto no-scrollbar pr-1">
-                  {projects.map((proj) => {
-                    const isActive = proj.id === currentProject?.id;
-                    return (
-                      <div
-                        key={proj.id}
-                        onClick={() => handleSelectRecord(proj)}
-                        data-cursor="pointer"
-                        className={`flex items-center gap-2.5 p-2 rounded-lg border transition-all cursor-pointer ${isActive
-                            ? 'border-[var(--accent)] bg-[var(--bg-surface-elevated)] shadow-xs translate-x-1'
-                            : 'border-[var(--border-subtle)] hover:border-[var(--border-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] hover:translate-x-1'
-                          }`}
-                      >
-                        {/* Mini Vinyl Thumbnail */}
-                        <VinylRecord
-                          project={proj}
-                          size={42}
-                          isSpinning={isActive && isPlaying}
-                          isHoverable={false}
-                          isSelected={isActive}
-                        />
-
-                        {/* Title & Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between text-[7px] font-mono text-[var(--text-secondary)] uppercase">
-                            <span className="font-bold text-[var(--accent)]">VOL. {proj.num}</span>
-                            <span>{proj.year || '2026'}</span>
-                          </div>
-                          <h5 className="font-display font-bold text-xs uppercase text-[var(--text-primary)] truncate">
-                            {proj.title}
-                          </h5>
-                          <p className="font-mono text-[7px] text-[var(--text-secondary)] truncate">
-                            {proj.category}
-                          </p>
-                        </div>
-
-                        {/* Active Arrow */}
-                        <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center font-mono text-[8px] ${isActive
-                              ? 'bg-[var(--accent)] text-[#F7F6F2]'
-                              : 'text-[var(--text-muted)]'
-                            }`}
-                        >
-                          {isActive ? '▶' : '→'}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ==================== CENTER: DOMINANT WEBSITE PREVIEW ==================== */}
-              <div className="flex-1 flex flex-col h-full overflow-hidden">
-                <LargeProjectBrowser
-                  project={currentProject}
-                  onPrev={handlePrevRecord}
-                  onNext={handleNextRecord}
-                  onClose={handleEject}
-                  currentIndex={currentIndex}
-                  totalProjects={projects.length}
-                />
-              </div>
-
-              {/* ==================== RIGHT: COMPACT SONY CDP PLAYER DOCK ==================== */}
-              <div className="w-full lg:w-[280px] flex-shrink-0 flex flex-col items-center justify-center">
-                <SonyCDPPlayer
-                  activeProject={currentProject}
-                  isPlaying={isPlaying}
-                  onTogglePlay={() => setIsPlaying(!isPlaying)}
-                  onNext={handleNextRecord}
-                  onPrev={handlePrevRecord}
-                  isTrayOpen={false}
-                  onToggleTray={() => { }}
-                  compact={true}
-                />
-              </div>
-            </motion.div>
+          {githubStatus === 'loading' && (
+            <p role="status" className="relative z-10 pt-2 font-mono text-[9px] text-[var(--text-muted)]">
+              Syncing public GitHub repositories...
+            </p>
           )}
-        </AnimatePresence>
+          {githubError && (
+            <div role="alert" className="relative z-10 mt-2 flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2">
+              <p className="text-xs text-[var(--text-secondary)]">{githubError}</p>
+              <button
+                type="button"
+                onClick={() => setRetryCount((count) => count + 1)}
+                className="shrink-0 font-mono text-[9px] uppercase text-[var(--accent)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {githubProjects.length ? (
+            <div className="relative z-10 grid flex-1 content-start grid-cols-2 gap-2 overflow-y-auto py-3 sm:grid-cols-3 sm:gap-2.5 md:grid-cols-4">
+              {availableProjects.map((project) => (
+                <DiscTile
+                  key={project.id}
+                  project={project}
+                  onSelect={loadProject}
+                  onDrag={handleDiscDrag}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="relative z-10 flex flex-1 items-center justify-center px-4 text-center text-sm text-[var(--text-secondary)]">
+              {githubStatus === 'loading'
+                ? 'Loading your public projects...'
+                : 'No public, non-fork projects were found on GitHub.'}
+            </p>
+          )}
+
+          <p className="relative z-10 border-t border-[var(--border-subtle)] pt-3 font-mono text-[9px] text-[var(--text-muted)]">
+            Select a disc, or drag it onto the player to preview the project.
+          </p>
+        </section>
+
+        <div className="flex items-center justify-center py-2 md:p-4">
+          <DigitalCDPlayer
+            playerRef={playerRef}
+            loadedProject={null}
+            isPlaying={false}
+            isDropTarget={isDropTarget}
+          />
+        </div>
       </div>
-    </div>
+
+      {currentProject && createPortal(
+        <motion.div
+            key="project-preview-overlay"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-2 backdrop-blur-sm sm:p-4"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) handleEject();
+            }}
+          >
+            <motion.section
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-preview-title"
+              initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: reduceMotion ? 0 : 0.24 }}
+              className="flex max-h-[calc(100dvh-16px)] w-full max-w-[1320px] flex-col overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-2xl sm:max-h-[calc(100dvh-32px)]"
+            >
+              <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    Project {currentIndex + 1} of {githubProjects.length}
+                  </p>
+                  <h2 id="project-preview-title" className="truncate font-display text-base font-semibold text-[var(--text-primary)] sm:text-lg">
+                    {currentProject.title}
+                  </h2>
+                </div>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={handleEject}
+                  aria-label="Close project preview"
+                  className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 font-mono text-[10px] uppercase text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  Close <span aria-hidden="true" className="text-base leading-none">×</span>
+                </button>
+              </header>
+
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 sm:p-4 md:grid-cols-[minmax(0,1.65fr)_minmax(250px,0.75fr)] md:overflow-hidden">
+                <div className="flex min-h-[340px] flex-col overflow-hidden md:min-h-0">
+                  <LargeProjectBrowser
+                    key={currentProject.id}
+                    project={currentProject}
+                    onPrev={() => handleStep(-1)}
+                    onNext={() => handleStep(1)}
+                    currentIndex={currentIndex}
+                    totalProjects={githubProjects.length}
+                  />
+                </div>
+
+                <aside className="flex min-h-0 flex-col items-center gap-3 md:overflow-y-auto">
+                  <div className="shrink-0">
+                    <DigitalCDPlayer
+                      playerRef={playerRef}
+                      loadedProject={currentProject}
+                      isPlaying={isPlaying}
+                      onTogglePlay={() => setIsPlaying((playing) => !playing)}
+                      onNext={() => handleStep(1)}
+                      onPrev={() => handleStep(-1)}
+                      onEject={handleEject}
+                      isDropTarget={isDropTarget}
+                      compact
+                    />
+                  </div>
+                  <section className="w-full shrink-0 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-3">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h3 className="font-display text-sm font-semibold">Other discs</h3>
+                      <span className="font-mono text-[9px] text-[var(--text-muted)]">{availableProjects.length}</span>
+                    </div>
+                    <div className="grid max-h-52 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 md:grid-cols-1">
+                      {availableProjects.map((project) => (
+                        <DiscTile
+                          key={project.id}
+                          project={project}
+                          compact
+                          onSelect={loadProject}
+                          onDrag={handleDiscDrag}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                </aside>
+              </div>
+            </motion.section>
+        </motion.div>,
+        document.body,
+      )}
+    </section>
   );
 }

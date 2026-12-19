@@ -4,6 +4,7 @@ import SpatialCanvasBackground from './components/SpatialCanvasBackground';
 import VantaTopologyBackground from './components/VantaTopologyBackground';
 import ThemeToggle from './components/ThemeToggle';
 import { useTransitionTimeline, TRANSITION_PHASES } from './utils/useTransitionTimeline';
+import { preloadWhenIdle } from './utils/assetPreloader';
 import HorizontalScrollExhibition from './components/HorizontalScrollExhibition';
 import AboutSection from './sections/AboutSection';
 import InternshipSection from './sections/InternshipSection';
@@ -34,22 +35,21 @@ const ALL_VIEWS = [
   { id: 'contact', label: 'CONTACT', num: '08' },
 ];
 
-// All Projects Catalog (Curated Technical Developer Works formatted as Vinyl Discography)
-// Fetched directly from GitHub @devm15 public repositories
+// Curated display details are merged with DevM15's public GitHub repositories at runtime.
 const WORK_PROJECTS = [
   {
     id: '01',
     num: '01',
     title: 'KART EDITOR',
     badge: 'AI WEB IDE',
-    type: 'IN-BROWSER WEBCONTAINERS / MONACO / LOCAL LLM',
-    description: 'Blazing-fast AI-integrated web IDE built in the browser using Next.js App Router, WebContainers, Monaco Editor, and local LLMs via Ollama. Real-time in-browser code execution and AI coding assistant.',
+    type: 'IN-BROWSER WEBCONTAINERS / MONACO / MONGODB',
+    description: 'Built a browser-based IDE with WebContainers and Monaco Editor. Added Google OAuth, MongoDB persistence, auto-save, and 4+ project templates, with no local installation required.',
     year: '2026',
     category: 'AGENTIC AI',
     image: 'https://raw.githubusercontent.com/devm15/Kart/main/public/image.png',
     liveUrl: 'https://karteditor.vercel.app',
     githubUrl: 'https://github.com/DevM15/Kart',
-    tags: ['NEXT.JS', 'WEBCONTAINERS', 'MONACO', 'OLLAMA', 'PRISMA'],
+    tags: ['NEXT.JS', 'WEBCONTAINERS', 'MONACO', 'GOOGLE OAUTH', 'MONGODB'],
     color: '#8B5CF6',
     accent: '#B96F52',
   },
@@ -75,13 +75,13 @@ const WORK_PROJECTS = [
     title: 'TRAVEL PLANNER',
     badge: 'LIVE PLATFORM',
     type: '3D GLOBE / ITINERARY / GOOGLE MAPS API',
-    description: 'Dynamic intelligent travel itinerary planner featuring an interactive 3D WebGL globe, drag-and-drop itinerary timelines, Google Maps routing, and Cloudinary uploads.',
+    description: 'Built a full-stack trip planner with Google Maps search and timestamp-based itineraries for 10+ stops. Modeled 5+ Prisma entities and reduced redundant Maps API calls by about 40% through caching and debouncing.',
     year: '2026',
     category: 'WEB ARCHITECTURE',
     image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80',
     liveUrl: 'https://travel-planner-chi-six.vercel.app',
     githubUrl: 'https://github.com/DevM15/Travel-Planner',
-    tags: ['NEXT.JS', 'REACT-GLOBE.GL', 'PRISMA', 'GOOGLE-MAPS', 'DND-KIT'],
+    tags: ['NEXT.JS', 'PRISMA', 'POSTGRESQL', 'GOOGLE-MAPS', 'SQL'],
     color: '#06B6D4',
     accent: '#38BDF8',
   },
@@ -91,13 +91,13 @@ const WORK_PROJECTS = [
     title: 'NEWSMAN AI',
     badge: 'FULL-STACK AI',
     type: 'AI NEWS AGGREGATOR / GEMINI / NODE & MONGO',
-    description: 'Autonomous AI-powered news extraction engine and aggregator. Uses Google Gemini AI and OpenAI to summarize and classify real-time news with automated cron workers and Cheerio web scraping.',
+    description: 'Built a full-stack news platform aggregating 3+ REST APIs across 6+ categories. Added cached LLM summarization in under 4 seconds per article.',
     year: '2025',
     category: 'AGENTIC AI',
     image: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80',
     liveUrl: null,
     githubUrl: 'https://github.com/DevM15/NewsMan',
-    tags: ['EXPRESS', 'GOOGLE GEMINI', 'OPENAI', 'CHEERIO', 'MONGODB'],
+    tags: ['REACT', 'NODE.JS', 'EXPRESS', 'LLM', 'MONGODB'],
     color: '#10B981',
     accent: '#8FA48E',
   },
@@ -107,7 +107,7 @@ const WORK_PROJECTS = [
     title: 'SEW PDF SHARING',
     badge: 'FULL-STACK CLOUD',
     type: 'SECURE DOCUMENT CLOUD / MERN / MULTER',
-    description: 'Full-stack cloud document sharing platform built with React, Vite, Express, and MongoDB. Supports instant multipart streaming, secure access tokens, and cloud storage.',
+    description: 'Built a real-time PDF sharing platform with room-code access and no sign-up. Delivered uploads to all room members in under 1 second and supported 25 MB uploads, 24-hour expiring rooms, and 15+ test users.',
     year: '2025',
     category: 'SYSTEM TOOLS',
     image: 'https://images.unsplash.com/photo-1544396821-4dd40b938ad3?auto=format&fit=crop&w=1000&q=80',
@@ -263,12 +263,13 @@ export default function App() {
     setContactOpen(false);
   }, [currentViewId]);
 
-  // Lock scroll restoration and start at 0, 0
+  // Lock scroll restoration, start at 0, 0, and warm project image cache when idle
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
+    preloadWhenIdle(WORK_PROJECTS.map((p) => p.image));
   }, []);
 
   // Ensure scroll is at 0, 0 when transition completes
@@ -298,11 +299,26 @@ export default function App() {
     setContactTilt({ rx: 0, ry: 0 });
   };
 
-  // Keyboard navigation (← and →) between top-level sections
+  // Keyboard navigation (← and →) between top-level sections & Escape for modals
   useEffect(() => {
-    if (contactOpen || openInfo || !isCompleted) return;
+    if (!isCompleted) return;
 
     const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (contactOpen) {
+          setContactOpen(false);
+          return;
+        }
+        if (openInfo) {
+          setOpenInfo(false);
+          return;
+        }
+        if (currentViewId !== 'home') navigateToView('home');
+        return;
+      }
+
+      if (contactOpen || openInfo) return;
+
       if (e.key === 'ArrowRight') {
         if (currentViewId === 'home') navigateToView('projects');
         else if (currentViewId === 'projects') navigateToView('contact');
@@ -310,8 +326,6 @@ export default function App() {
         if (currentViewId === 'contact') navigateToView('projects');
         else if (currentViewId === 'projects') navigateToView('home');
         else if (currentViewId !== 'home') navigateToView('home');
-      } else if (e.key === 'Escape') {
-        if (currentViewId !== 'home') navigateToView('home');
       }
     };
 
@@ -582,7 +596,7 @@ export default function App() {
         <button
           onClick={() => setOpenInfo(true)}
           data-cursor="button"
-          className="px-5 py-2.5 rounded-full border border-[var(--border-primary)] bg-[var(--bg-surface)]/95 backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--accent)] text-sm sm:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-lg hover:shadow-xl flex items-center gap-2"
+          className="px-5 py-2.5 rounded-full border border-white/50 bg-white/5 hover:border-[var(--accent)] hover:text-[var(--accent)] text-sm sm:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-lg flex items-center gap-2"
         >
           <span>INFO</span>
           <span className="text-[var(--accent)] font-bold text-base">↗</span>
@@ -773,7 +787,7 @@ export default function App() {
                     <div>
                       <span className="text-[9px] uppercase tracking-wider text-[var(--text-muted)] block font-semibold">STATUS</span>
                       <span className="font-bold text-[var(--text-primary)] text-xs sm:text-sm">
-                        Full-Stack Design Intern @ Horizon View
+                        Open to Work
                       </span>
                     </div>
                   </div>
@@ -810,7 +824,7 @@ export default function App() {
                   />
                 </div>
 
-                {/* Action Buttons: See Projects, Internships, Contact */}
+                {/* Action Buttons: See Projects, Internships */}
                 <div className="flex flex-wrap items-center gap-3 pt-1 shrink-0">
                   <button
                     onClick={() => {
@@ -831,12 +845,6 @@ export default function App() {
                   >
                     <span>INTERNSHIPS</span>
                   </button>
-                  <a
-                    href="mailto:devmistry1510@gmail.com"
-                    className="px-5 py-2.5 bg-[var(--bg-primary)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:text-[var(--accent)] font-mono text-xs uppercase tracking-wider border border-[var(--border-primary)] hover:border-[var(--accent)] rounded-[3px] cursor-pointer font-medium transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span>GET IN TOUCH ✉</span>
-                  </a>
                 </div>
               </div>
 
@@ -847,8 +855,6 @@ export default function App() {
                   <a href="https://github.com/DevM15" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)] transition-colors">GITHUB</a>
                   <span>•</span>
                   <a href="https://www.linkedin.com/in/dev-mistry-828586298/" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)] transition-colors">LINKEDIN</a>
-                  <span>•</span>
-                  <a href="mailto:devmistry1510@gmail.com" className="hover:text-[var(--accent)] transition-colors">EMAIL</a>
                 </div>
               </div>
             </motion.div>

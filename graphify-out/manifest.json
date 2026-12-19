@@ -1,0 +1,734 @@
+{
+  "package.json": {
+    "mtime": 1794572270.213711,
+    "seen": 1797665887.3669271,
+    "ast_hash": "d5a0b50e91fd95ebe2155d26ad8706d1",
+    "semantic_hash": ""
+  },
+  "public/docs/manifest.json": {
+    "mtime": 1793432496.3829105,
+    "seen": 1797665887.3669362,
+    "ast_hash": "89be60895176466398d53bd4a693d9f6",
+    "semantic_hash": ""
+  },
+  "public/vendor/p5.min.js": {
+    "mtime": 1794555614.2000906,
+    "seen": 1797665887.36694,
+    "ast_hash": "78bceeac062ad82d83ec36fb74b0e40f",
+    "semantic_hash": ""
+  },
+  "public/vendor/vanta.topology.min.js": {
+    "mtime": 1794555614.0271714,
+    "seen": 1797665887.366942,
+    "ast_hash": "71c5a04a5e1c2b721a22b3808fd84679",
+    "semantic_hash": ""
+  },
+  "src/App.jsx": {
+    "mtime": 1797148127.0229306,
+    "seen": 1797665887.366944,
+    "ast_hash": "6a9b016a611ff6f176b18df97e20c49b",
+    "semantic_hash": ""
+  },
+  "src/Platform.jsx": {
+    "mtime": 1793432496.417778,
+    "seen": 1797665887.3669462,
+    "ast_hash": "58d8512416a2aeb579f649ecfc46af18",
+    "semantic_hash": ""
+  },
+  "src/components/BookIntro.jsx": {
+    "mtime": 1794410218.0963597,
+    "seen": 1797665887.3669486,
+    "ast_hash": "05413d28d8eb453afdb7891715bfea97",
+    "semantic_hash": ""
+  },
+  "src/components/CircularGallery/CircularGallery.css": {
+    "mtime": 1794570439.5877495,
+    "seen": 1797665887.3669505,
+    "ast_hash": "c733b3d74d3d74d43681fba3d38d3ecd",
+    "semantic_hash": ""
+  },
+  "src/components/CircularGallery/CircularGallery.jsx": {
+    "mtime": 1794570516.4185438,
+    "seen": 1797665887.3669524,
+    "ast_hash": "b6b38838b1f83d06f1701df1e22bbd80",
+    "semantic_hash": ""
+  },
+  "src/components/CustomCursor.jsx": {
+    "mtime": 1794558094.2385862,
+    "seen": 1797665887.3669543,
+    "ast_hash": "ae6954b20550df4b0075fff1526e4131",
+    "semantic_hash": ""
+  },
+  "src/components/DecayCard/DecayCard.css": {
+    "mtime": 1794562598.4534972,
+    "seen": 1797665887.366956,
+    "ast_hash": "a98cc59e835fcbd4806cfe20d307bff4",
+    "semantic_hash": ""
+  },
+  "src/components/DecayCard/DecayCard.jsx": {
+    "mtime": 1794562643.0193624,
+    "seen": 1797665887.3669584,
+    "ast_hash": "1fa950102996a264ed08b40560edeb0e",
+    "semantic_hash": ""
+  },
+  "src/components/FlexCarousel/FlexCarousel.css": {
+    "mtime": 1794561701.8810353,
+    "seen": 1797665887.36696,
+    "ast_hash": "75ccbb5b7ea8318380bf65f23a9c851c",
+    "semantic_hash": ""
+  },
+  "src/components/FlexCarousel/FlexCarousel.jsx": {
+    "mtime": 1794561791.0626934,
+    "seen": 1797665887.366962,
+    "ast_hash": "b32932b2c5bb6fe3507919b319beb6c9",
+    "semantic_hash": ""
+  },
+  "src/components/Footer.jsx": {
+    "mtime": 1793440268.9540186,
+    "seen": 1797665887.3669636,
+    "ast_hash": "ba947d853cf9b5a482030a69f9a22610",
+    "semantic_hash": ""
+  },
+  "src/components/GlobalNav.jsx": {
+    "mtime": 1793440629.524327,
+    "seen": 1797665887.3669658,
+    "ast_hash": "9a003b240f6f0280811bf84bc9cba7fa",
+    "semantic_hash": ""
+  },
+  "src/components/HorizontalProjects.jsx": {
+    "mtime": 1793440269.415744,
+    "seen": 1797665887.366968,
+    "ast_hash": "9b70a606f9682247781ba3ebdebe7a56",
+    "semantic_hash": ""
+  },
+  "src/components/HorizontalScrollExhibition.jsx": {
+    "mtime": 1794751388.0968313,
+    "seen": 1797665887.3669696,
+    "ast_hash": "800ccbb8e38c975121df1f76d6df0c3e",
+    "semantic_hash": ""
+  },
+  "src/components/InfiniteSpiral/InfiniteSpiral.css": {
+    "mtime": 1794562276.9670086,
+    "seen": 1797665887.3669708,
+    "ast_hash": "4895a2493ae4a206752c36e931340772",
+    "semantic_hash": ""
+  },
+  "src/components/InfiniteSpiral/InfiniteSpiral.jsx": {
+    "mtime": 1794562300.0974503,
+    "seen": 1797665887.3669727,
+    "ast_hash": "69eb7d61dc9061b0e6d152fdc0845650",
+    "semantic_hash": ""
+  },
+  "src/components/InfiniteSpiral/languagesData.js": {
+    "mtime": 1794562339.4369822,
+    "seen": 1797665887.3669748,
+    "ast_hash": "1d45f7af893191679b12bf37feca8267",
+    "semantic_hash": ""
+  },
+  "src/components/Navbar.jsx": {
+    "mtime": 1793440270.2877047,
+    "seen": 1797665887.3669765,
+    "ast_hash": "3e4dc4c66451c5f61c5518f1f0d8ea46",
+    "semantic_hash": ""
+  },
+  "src/components/NoiseOverlay.jsx": {
+    "mtime": 1793436822.6216955,
+    "seen": 1797665887.366979,
+    "ast_hash": "4bd21217268302621015276067bfa0a8",
+    "semantic_hash": ""
+  },
+  "src/components/ParticleText/ParticleText.css": {
+    "mtime": 1794561489.5512886,
+    "seen": 1797665887.3669806,
+    "ast_hash": "c2134e778d3a88e78e1fc073cca06739",
+    "semantic_hash": ""
+  },
+  "src/components/ParticleText/ParticleText.jsx": {
+    "mtime": 1794561548.8051133,
+    "seen": 1797665887.3669827,
+    "ast_hash": "01687380c62badaac32992450311924c",
+    "semantic_hash": ""
+  },
+  "src/components/SectionWrapper.jsx": {
+    "mtime": 1793436823.0725636,
+    "seen": 1797665887.3669841,
+    "ast_hash": "3773ad35cbf7b78ca2029d965711432c",
+    "semantic_hash": ""
+  },
+  "src/components/SkillsAnimation.jsx": {
+    "mtime": 1793437570.1859808,
+    "seen": 1797665887.3669865,
+    "ast_hash": "296091285b7c06337166aee149892235",
+    "semantic_hash": ""
+  },
+  "src/components/SpatialCanvasBackground.jsx": {
+    "mtime": 1794743792.3376021,
+    "seen": 1797665887.3669882,
+    "ast_hash": "75a4b1b0342d4e307fbf22bb9410616f",
+    "semantic_hash": ""
+  },
+  "src/components/StrokeText/StrokeText.css": {
+    "mtime": 1794572287.2628562,
+    "seen": 1797665887.36699,
+    "ast_hash": "4e0e6806dbb10849ade735eea8da21a2",
+    "semantic_hash": ""
+  },
+  "src/components/StrokeText/StrokeText.jsx": {
+    "mtime": 1794722860.8217256,
+    "seen": 1797665887.3669918,
+    "ast_hash": "336b894ab1b8dbf9370679369f66ac4b",
+    "semantic_hash": ""
+  },
+  "src/components/SystemNodes.jsx": {
+    "mtime": 1793437230.975767,
+    "seen": 1797665887.366994,
+    "ast_hash": "37230021733bd6310ff604d67372afe5",
+    "semantic_hash": ""
+  },
+  "src/components/TechText/TechText.css": {
+    "mtime": 1794561248.9322045,
+    "seen": 1797665887.3669956,
+    "ast_hash": "f0994785003e3d6c511037a166770776",
+    "semantic_hash": ""
+  },
+  "src/components/TechText/TechText.jsx": {
+    "mtime": 1794722860.8312776,
+    "seen": 1797665887.3669975,
+    "ast_hash": "9d71ea8b5fa26b073b91672f7f75c708",
+    "semantic_hash": ""
+  },
+  "src/components/TextLoop/TextLoop.css": {
+    "mtime": 1794748409.1039696,
+    "seen": 1797665887.3669996,
+    "ast_hash": "4d3178f3bd6a0ed893cb4871142eeb3d",
+    "semantic_hash": ""
+  },
+  "src/components/TextLoop/TextLoop.jsx": {
+    "mtime": 1794748409.406889,
+    "seen": 1797665887.3670013,
+    "ast_hash": "970fc0588c974871cdee7c176ed09e26",
+    "semantic_hash": ""
+  },
+  "src/components/ThemeToggle.jsx": {
+    "mtime": 1794745252.5427444,
+    "seen": 1797665887.367003,
+    "ast_hash": "b5a9ec7335f20b6307634669118b327f",
+    "semantic_hash": ""
+  },
+  "src/components/VantaTopologyBackground.jsx": {
+    "mtime": 1794555730.364643,
+    "seen": 1797665887.3670046,
+    "ast_hash": "0d05753d75fdf1e8fb7e78e583d9b748",
+    "semantic_hash": ""
+  },
+  "src/components/cd/DigitalCD.jsx": {
+    "mtime": 1797147931.7433405,
+    "seen": 1797665887.3670065,
+    "ast_hash": "8c688e5cc845eacb2673cf2aff4f7205",
+    "semantic_hash": ""
+  },
+  "src/components/cd/DigitalCDPlayer.jsx": {
+    "mtime": 1797147937.919051,
+    "seen": 1797665887.3670084,
+    "ast_hash": "2cd24ea091e01f3caa947ca598f12e94",
+    "semantic_hash": ""
+  },
+  "src/components/cd/LargeProjectBrowser.jsx": {
+    "mtime": 1797148523.4094596,
+    "seen": 1797665887.3670104,
+    "ast_hash": "ce2eea71bb79af125e0e77973b83582e",
+    "semantic_hash": ""
+  },
+  "src/components/cd/SonyCDPPlayer.jsx": {
+    "mtime": 1795153972.5377657,
+    "seen": 1797665887.367012,
+    "ast_hash": "0dfe7d1f9d267ebde57d08979f08f064",
+    "semantic_hash": ""
+  },
+  "src/components/entrance/DMIdentityCard.jsx": {
+    "mtime": 1794744730.2033541,
+    "seen": 1797665887.367014,
+    "ast_hash": "f072c1468e0c41987061148857c1856a",
+    "semantic_hash": ""
+  },
+  "src/components/entrance/DMMonogram.jsx": {
+    "mtime": 1794409775.2541487,
+    "seen": 1797665887.3670156,
+    "ast_hash": "af19515b226c9f252062c9b8aebe2d3f",
+    "semantic_hash": ""
+  },
+  "src/components/entrance/EntranceWorkspaceDetails.jsx": {
+    "mtime": 1794409777.4896536,
+    "seen": 1797665887.3670182,
+    "ast_hash": "a7b930e3e2dc3e171f83f739b6327b3d",
+    "semantic_hash": ""
+  },
+  "src/components/entrance/PortalScene.jsx": {
+    "mtime": 1794417389.6801739,
+    "seen": 1797665887.3670201,
+    "ast_hash": "68bd8a9b2e7069965e0eab93d4433603",
+    "semantic_hash": ""
+  },
+  "src/components/entrance/PortfolioEntrance.jsx": {
+    "mtime": 1794724493.2188964,
+    "seen": 1797665887.3670218,
+    "ast_hash": "4596fbd21a80a5478e7d46a35a3f9ccc",
+    "semantic_hash": ""
+  },
+  "src/components/vinyl/ProjectBrowserPreview.jsx": {
+    "mtime": 1794556662.0735884,
+    "seen": 1797665887.3670237,
+    "ast_hash": "05751a3d7508f4178b2277f9c6754b87",
+    "semantic_hash": ""
+  },
+  "src/components/vinyl/TurntablePlayer.jsx": {
+    "mtime": 1794814380.4059827,
+    "seen": 1797665887.3670254,
+    "ast_hash": "e5311062263aa9bb40d643a0f4adafb0",
+    "semantic_hash": ""
+  },
+  "src/components/vinyl/VinylRecord.jsx": {
+    "mtime": 1794556382.7170794,
+    "seen": 1797665887.3670273,
+    "ast_hash": "2e2a094644bb28de5f7e7dbaca9fe162",
+    "semantic_hash": ""
+  },
+  "src/index.js": {
+    "mtime": 1794420112.5405517,
+    "seen": 1797665887.367029,
+    "ast_hash": "37faef03e004b17d00ac85bed7207b3d",
+    "semantic_hash": ""
+  },
+  "src/reportWebVitals.js": {
+    "mtime": 1793432496.4212906,
+    "seen": 1797665887.367031,
+    "ast_hash": "b528fd380de9b503eb5c84973639cca4",
+    "semantic_hash": ""
+  },
+  "src/sections/About.jsx": {
+    "mtime": 1793440270.6010394,
+    "seen": 1797665887.3670328,
+    "ast_hash": "0649892e9d4b2caca55f0dfe82cbdb85",
+    "semantic_hash": ""
+  },
+  "src/sections/AboutSection.jsx": {
+    "mtime": 1797144921.834155,
+    "seen": 1797665887.3670347,
+    "ast_hash": "d898f6c2188be942a6c21cd3397171bf",
+    "semantic_hash": ""
+  },
+  "src/sections/AgentLab.jsx": {
+    "mtime": 1793438012.2412753,
+    "seen": 1797665887.3670363,
+    "ast_hash": "54b755eadc8bf702fb8f94486101ed07",
+    "semantic_hash": ""
+  },
+  "src/sections/Cloud.jsx": {
+    "mtime": 1793437447.940421,
+    "seen": 1797665887.3670382,
+    "ast_hash": "f4bd5093612b1344a736add3ea51b77a",
+    "semantic_hash": ""
+  },
+  "src/sections/Contact.jsx": {
+    "mtime": 1797144931.2606702,
+    "seen": 1797665887.3670397,
+    "ast_hash": "f6d45c5fbe14e7806b5a773f3413ad37",
+    "semantic_hash": ""
+  },
+  "src/sections/ContactExperience.jsx": {
+    "mtime": 1797144931.2802567,
+    "seen": 1797665887.3670413,
+    "ast_hash": "4d102c0bfbff3998a63a3b90bf524539",
+    "semantic_hash": ""
+  },
+  "src/sections/ContactSection.jsx": {
+    "mtime": 1797144922.0156157,
+    "seen": 1797665887.3670435,
+    "ast_hash": "787300425ae289304b5fc1542fda4170",
+    "semantic_hash": ""
+  },
+  "src/sections/Education.jsx": {
+    "mtime": 1793432496.4238,
+    "seen": 1797665887.3670459,
+    "ast_hash": "1a46716cf365be2a9fc25448715d00a4",
+    "semantic_hash": ""
+  },
+  "src/sections/Experience.jsx": {
+    "mtime": 1793438047.4323003,
+    "seen": 1797665887.3670483,
+    "ast_hash": "35e89637f71c31bdaf85cffd25283411",
+    "semantic_hash": ""
+  },
+  "src/sections/GithubSection.jsx": {
+    "mtime": 1794420113.552754,
+    "seen": 1797665887.3670502,
+    "ast_hash": "451ef3cc4f05efa71deb29b5cf256afb",
+    "semantic_hash": ""
+  },
+  "src/sections/Hero.jsx": {
+    "mtime": 1793440271.3597777,
+    "seen": 1797665887.367052,
+    "ast_hash": "cc386211e98a182b86eb5a9c51112c8f",
+    "semantic_hash": ""
+  },
+  "src/sections/HomeExperience.jsx": {
+    "mtime": 1793440633.422529,
+    "seen": 1797665887.3670537,
+    "ast_hash": "0de1127981f88bd3c2102aef32fd9daf",
+    "semantic_hash": ""
+  },
+  "src/sections/HomeSection.jsx": {
+    "mtime": 1794748271.3542728,
+    "seen": 1797665887.3670557,
+    "ast_hash": "0d507bc4fec164832484d4f26e335981",
+    "semantic_hash": ""
+  },
+  "src/sections/InternshipSection.jsx": {
+    "mtime": 1797144889.1498115,
+    "seen": 1797665887.3670573,
+    "ast_hash": "40312e343e55213c3547cbe141502da2",
+    "semantic_hash": ""
+  },
+  "src/sections/JourneySection.jsx": {
+    "mtime": 1797144931.240121,
+    "seen": 1797665887.3670592,
+    "ast_hash": "7a0b86d91857b546eeb218731611aff3",
+    "semantic_hash": ""
+  },
+  "src/sections/Projects.jsx": {
+    "mtime": 1793432496.4261262,
+    "seen": 1797665887.367061,
+    "ast_hash": "648cf37298bbfbf4c3d91df0adcc27d2",
+    "semantic_hash": ""
+  },
+  "src/sections/ProjectsSection.jsx": {
+    "mtime": 1797148719.1373847,
+    "seen": 1797665887.3670626,
+    "ast_hash": "94dffe9c236029b89d34a437cc467fe8",
+    "semantic_hash": ""
+  },
+  "src/sections/ProjectsSection.test.js": {
+    "mtime": 1797148844.9003677,
+    "seen": 1797665887.367064,
+    "ast_hash": "5876f86512ac698f5b397d96d77fffc8",
+    "semantic_hash": ""
+  },
+  "src/sections/Skills.jsx": {
+    "mtime": 1793437539.0247767,
+    "seen": 1797665887.3670657,
+    "ast_hash": "d447750fcc15a9533f3bac9bd561ba14",
+    "semantic_hash": ""
+  },
+  "src/sections/SkillsSection.jsx": {
+    "mtime": 1797144921.902956,
+    "seen": 1797665887.3670673,
+    "ast_hash": "c2026fd310a9badbd609c770ad9d6614",
+    "semantic_hash": ""
+  },
+  "src/sections/Terminal.jsx": {
+    "mtime": 1793438056.7052758,
+    "seen": 1797665887.367069,
+    "ast_hash": "a90d1f9f21df2d88a405c56df2c2da2e",
+    "semantic_hash": ""
+  },
+  "src/sections/WhatIBuild.jsx": {
+    "mtime": 1793438074.260029,
+    "seen": 1797665887.3670707,
+    "ast_hash": "a4ed4fd12c64b99590d975b298ab5462",
+    "semantic_hash": ""
+  },
+  "src/sections/WorkExperience.jsx": {
+    "mtime": 1793440650.8994167,
+    "seen": 1797665887.3670728,
+    "ast_hash": "4a3690d92582ce11958ec7c8ea0c93a0",
+    "semantic_hash": ""
+  },
+  "src/setupTests.js": {
+    "mtime": 1793432496.4282448,
+    "seen": 1797665887.3670745,
+    "ast_hash": "72158175c4ba432ede32a7c2ca4143e0",
+    "semantic_hash": ""
+  },
+  "src/styles/index.css": {
+    "mtime": 1794741631.009221,
+    "seen": 1797665887.3670762,
+    "ast_hash": "63acfc85435a056255c86b6ea9b938df",
+    "semantic_hash": ""
+  },
+  "src/utils/App.test.js": {
+    "mtime": 1793432496.4295692,
+    "seen": 1797665887.3670776,
+    "ast_hash": "3c97ce743ac7c98bada64d5b923e2ab2",
+    "semantic_hash": ""
+  },
+  "src/utils/ThemeContext.jsx": {
+    "mtime": 1794419226.343833,
+    "seen": 1797665887.3670793,
+    "ast_hash": "9d691028c65d237b8f1c3c22a8e66ae2",
+    "semantic_hash": ""
+  },
+  "src/utils/useTransitionTimeline.js": {
+    "mtime": 1794742977.5966172,
+    "seen": 1797665887.3670807,
+    "ast_hash": "53d27603d90569437958314c860b5f14",
+    "semantic_hash": ""
+  },
+  "tailwind.config.js": {
+    "mtime": 1794724988.3867853,
+    "seen": 1797665887.3670824,
+    "ast_hash": "f7c15dc8d85108e38668ec122fd974e4",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1793432496.3125927,
+    "seen": 1797665887.367084,
+    "ast_hash": "47731d5d79e63873f27a86d4c4933a47",
+    "semantic_hash": ""
+  },
+  "cursor/Demon Slayer Tanjiro Arrow & Water Hand Cursor/How to install & Important info.txt": {
+    "mtime": 1794725102.7603202,
+    "seen": 1797665887.3670852,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Gojo Satoru Hanging On Arrow Animated Cursor/How to install & Important info.txt": {
+    "mtime": 1794725109.8073957,
+    "seen": 1797665887.3670871,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight McDonald's Shift Cursor/How to install & Important info.txt": {
+    "mtime": 1794725066.5497062,
+    "seen": 1797665887.3670886,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight Shade Cursor/How to install & Important info.txt": {
+    "mtime": 1794725064.1654534,
+    "seen": 1797665887.3670902,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Itachi Uchiha Hanging on Arrow Animated Cursor/How to install & Important info.txt": {
+    "mtime": 1794725061.5299058,
+    "seen": 1797665887.3670917,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Silksong Hornet & In-Game Arrow Cursor/How to install & Important info.txt": {
+    "mtime": 1794725053.541315,
+    "seen": 1797665887.3670948,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "cursor/Yuji Itadori Hanging On Arrow Animated Cursor/How to install & Important info.txt": {
+    "mtime": 1794725118.3769543,
+    "seen": 1797665887.3670964,
+    "ast_hash": "2876fc0c57c6df7c3e51fe4829bde39f",
+    "semantic_hash": ""
+  },
+  "public/docs/robots.txt": {
+    "mtime": 1793432496.3829105,
+    "seen": 1797665887.367098,
+    "ast_hash": "61c27d2cd39a713f7829422c3d9edcc7",
+    "semantic_hash": ""
+  },
+  "public/index.html": {
+    "mtime": 1794419449.8788943,
+    "seen": 1797665887.3670993,
+    "ast_hash": "6dda314c58a878cb194bc0a2ce8e29f9",
+    "semantic_hash": ""
+  },
+  "templates.html": {
+    "mtime": 1794740806.2151318,
+    "seen": 1797665887.3671012,
+    "ast_hash": "990af3157e196c8359a9860c602ca3f6",
+    "semantic_hash": ""
+  },
+  "cursor/Demon Slayer Tanjiro Arrow & Water Hand Cursor/Demon Slayer Tanjiro Arrow & Water Hand Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725102.7135737,
+    "seen": 1797665887.3671026,
+    "ast_hash": "3a11b90f6815ea88b23c962518495556",
+    "semantic_hash": ""
+  },
+  "cursor/Demon Slayer Tanjiro Arrow & Water Hand Cursor/Demon Slayer Tanjiro Arrow & Water Hand Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725102.7346523,
+    "seen": 1797665887.3671043,
+    "ast_hash": "73b4b8642e365d9af234e13272b0dfab",
+    "semantic_hash": ""
+  },
+  "cursor/Gojo Satoru Hanging On Arrow Animated Cursor/Gojo Satoru Hanging On Arrow Animated Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725109.7732818,
+    "seen": 1797665887.3671057,
+    "ast_hash": "91d0c0977390d85d56a1d5902c20ca08",
+    "semantic_hash": ""
+  },
+  "cursor/Gojo Satoru Hanging On Arrow Animated Cursor/Gojo Satoru Hanging On Arrow Animated Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725109.7938652,
+    "seen": 1797665887.3671074,
+    "ast_hash": "78637e2c97c7dcb8c9beeaee6db0db8c",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight McDonald's Shift Cursor/Hollow Knight McDonald's Shift Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725066.5083327,
+    "seen": 1797665887.3671088,
+    "ast_hash": "6fc0b8d3e52f2884d299d99b92fb9030",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight McDonald's Shift Cursor/Hollow Knight McDonald's Shift Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725066.531525,
+    "seen": 1797665887.3671105,
+    "ast_hash": "560e4472b3b8c5dc1e3ad0b52b5e49ae",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight Shade Cursor/Hollow Knight Shade Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725064.1409197,
+    "seen": 1797665887.367112,
+    "ast_hash": "145106b1f2dcddc189290cb6a43fd866",
+    "semantic_hash": ""
+  },
+  "cursor/Hollow Knight Shade Cursor/Hollow Knight Shade Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725064.153936,
+    "seen": 1797665887.3671138,
+    "ast_hash": "e66ee8a22934650c7c6f64e9ef4ef41e",
+    "semantic_hash": ""
+  },
+  "cursor/Itachi Uchiha Hanging on Arrow Animated Cursor/Itachi Uchiha Hanging on Arrow Animated Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725061.5058875,
+    "seen": 1797665887.367115,
+    "ast_hash": "0d64f5cc13334b1b6fe7d9fc35b8d33b",
+    "semantic_hash": ""
+  },
+  "cursor/Itachi Uchiha Hanging on Arrow Animated Cursor/Itachi Uchiha Hanging on Arrow Animated Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725061.5188937,
+    "seen": 1797665887.3671167,
+    "ast_hash": "c5b5f7f4333c94866f693d73a80cea7c",
+    "semantic_hash": ""
+  },
+  "cursor/Silksong Hornet & In-Game Arrow Cursor/Silksong Hornet & In-Game Arrow Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725053.5201838,
+    "seen": 1797665887.3671181,
+    "ast_hash": "aa73aff707989e7afa6bd60fc9972c09",
+    "semantic_hash": ""
+  },
+  "cursor/Silksong Hornet & In-Game Arrow Cursor/Silksong Hornet & In-Game Arrow Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725053.5307057,
+    "seen": 1797665887.3671196,
+    "ast_hash": "441f0adf8ee8d2a5491a702dc83f5faf",
+    "semantic_hash": ""
+  },
+  "cursor/Yuji Itadori Hanging On Arrow Animated Cursor/Yuji Itadori Hanging On Arrow Animated Cursor--cursor--SweezyCursors.png": {
+    "mtime": 1794725118.354293,
+    "seen": 1797665887.3671212,
+    "ast_hash": "b28d753315003afcb2d166743ba25287",
+    "semantic_hash": ""
+  },
+  "cursor/Yuji Itadori Hanging On Arrow Animated Cursor/Yuji Itadori Hanging On Arrow Animated Cursor--pointer--SweezyCursors.png": {
+    "mtime": 1794725118.3659658,
+    "seen": 1797665887.3671227,
+    "ast_hash": "36e66aa404b2dc70488a13724940d3b5",
+    "semantic_hash": ""
+  },
+  "public/img/bg.png": {
+    "mtime": 1793432496.3920462,
+    "seen": 1797665887.3671243,
+    "ast_hash": "b842bd06bdeedbe76513f30db9d8c859",
+    "semantic_hash": ""
+  },
+  "public/img/dev_pic.png": {
+    "mtime": 1794743377.1801126,
+    "seen": 1797665887.3671257,
+    "ast_hash": "f7ca4b6f60b90120e3774412eb5f463e",
+    "semantic_hash": ""
+  },
+  "public/img/dev_portrait.jpg": {
+    "mtime": 1794556016.1431963,
+    "seen": 1797665887.3671272,
+    "ast_hash": "c7690b291ffa18798026c6b6563eb43a",
+    "semantic_hash": ""
+  },
+  "public/img/favicon.png": {
+    "mtime": 1793432496.3949132,
+    "seen": 1797665887.3671288,
+    "ast_hash": "62ff41bda74573597709ca2605b109c1",
+    "semantic_hash": ""
+  },
+  "public/img/git.png": {
+    "mtime": 1793432496.3959107,
+    "seen": 1797665887.3671303,
+    "ast_hash": "a7166fbb26c408c7f7ee82e96faf0e72",
+    "semantic_hash": ""
+  },
+  "public/img/java.png": {
+    "mtime": 1793432496.3959107,
+    "seen": 1797665887.367132,
+    "ast_hash": "53593398955c393d8251ede4d5cb294b",
+    "semantic_hash": ""
+  },
+  "public/img/javascript.png": {
+    "mtime": 1793432496.3959107,
+    "seen": 1797665887.3671334,
+    "ast_hash": "ff33a04cfc4363aac11e5c4e7d0cefdf",
+    "semantic_hash": ""
+  },
+  "public/img/mongoDB.png": {
+    "mtime": 1793432496.3959107,
+    "seen": 1797665887.367135,
+    "ast_hash": "10a2e1041da9a85bbd6cb892c9597b6e",
+    "semantic_hash": ""
+  },
+  "public/img/navjeevan.png": {
+    "mtime": 1793432496.4017277,
+    "seen": 1797665887.3671367,
+    "ast_hash": "d9e6205a8077703d6a39196b8a78b4c7",
+    "semantic_hash": ""
+  },
+  "public/img/node.png": {
+    "mtime": 1793432496.4017277,
+    "seen": 1797665887.3671384,
+    "ast_hash": "05304a48926e686f6e937888800d3a36",
+    "semantic_hash": ""
+  },
+  "public/img/placeholder.svg": {
+    "mtime": 1793438492.8726616,
+    "seen": 1797665887.3671398,
+    "ast_hash": "6b692d1e2d74b223d7ae6000387a11eb",
+    "semantic_hash": ""
+  },
+  "public/img/project1.png": {
+    "mtime": 1793432496.411786,
+    "seen": 1797665887.3671415,
+    "ast_hash": "7cd17ed2d92aac098372df95712c0f6c",
+    "semantic_hash": ""
+  },
+  "public/img/project2.png": {
+    "mtime": 1793432496.4131002,
+    "seen": 1797665887.367143,
+    "ast_hash": "bdafa49c956e4b8a0fe7965b36829928",
+    "semantic_hash": ""
+  },
+  "public/img/project3.png": {
+    "mtime": 1793432496.4131002,
+    "seen": 1797665887.367144,
+    "ast_hash": "c1555d4a34ab9ff0989984eea682f4a4",
+    "semantic_hash": ""
+  },
+  "public/img/react.png": {
+    "mtime": 1793432496.4131002,
+    "seen": 1797665887.367146,
+    "ast_hash": "aeb8ac87e0d185bea08c799d113520a6",
+    "semantic_hash": ""
+  },
+  "public/img/sfit.png": {
+    "mtime": 1793432496.417778,
+    "seen": 1797665887.3671474,
+    "ast_hash": "bb3a5e355cef5342b72ad831e1e738c5",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1794572270.7908788,
+    "seen": 1797665887.3671494,
+    "ast_hash": "b730b9d2fd20258b7d11caf68ea1a3ad",
+    "semantic_hash": ""
+  }
+}

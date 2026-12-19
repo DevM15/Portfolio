@@ -44,7 +44,7 @@ export default function ContactExperience({ onBackToHome }) {
               {/* EMAIL */}
               <div>
                 <a
-                  href="mailto:devmistry1510@gmail.com"
+                  href="mailto:devmistry1501@gmail.com"
                   className="group flex items-baseline justify-between font-display font-bold text-3xl sm:text-5xl md:text-6xl text-ivory hover:text-ivory-secondary transition-colors py-2 border-b border-white/10"
                 >
                   <span>EMAIL</span>

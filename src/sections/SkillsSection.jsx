@@ -6,23 +6,23 @@ import { PROGRAMMING_LANGUAGES } from '../components/InfiniteSpiral/languagesDat
 const STACK_MAP = [
   {
     category: 'WEB',
-    description: 'Reactive client architecture & high-throughput APIs',
-    skills: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux Toolkit'],
+    description: 'Responsive interfaces and modern full-stack applications',
+    skills: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS', 'HTML5', 'CSS3'],
   },
   {
     category: 'BACKEND',
-    description: 'Deterministic micro-services & stateful storage',
-    skills: ['Python', 'FastAPI', 'Node.js', 'PostgreSQL', 'Redis'],
+    description: 'REST APIs, server-side services, and application logic',
+    skills: ['Node.js', 'Java', 'Python', 'SQL', 'REST APIs', 'Flask'],
   },
   {
-    category: 'CLOUD & DEVOPS',
-    description: 'Multi-region topology & zero-trust boundaries',
-    skills: ['AWS ECS / S3', 'Terraform IaC', 'Docker', 'Kubernetes', 'CI/CD Pipelines'],
+    category: 'DATABASES',
+    description: 'Relational and document persistence',
+    skills: ['MongoDB', 'PostgreSQL', 'SQLite', 'Prisma ORM', 'Firebase'],
   },
   {
-    category: 'AGENTIC AI',
-    description: 'Cognitive reasoning networks & model telemetry',
-    skills: ['LangGraph', 'MCP Protocol', 'LLM Agents', 'RAG Retrieval', 'Computer Vision / PyTorch'],
+    category: 'TOOLS & PLATFORM',
+    description: 'Development, deployment, and API workflow',
+    skills: ['Git', 'GitHub', 'Docker', 'AWS', 'Vercel', 'Netlify', 'Google Cloud SDK', 'Postman'],
   },
 ];
 

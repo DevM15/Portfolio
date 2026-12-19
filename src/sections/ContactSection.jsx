@@ -1,32 +1,120 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import TypewriterComposer from '../components/TypewriterComposer';
 
 export default function ContactSection({ onOpenMessage }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    scope: 'Architecture & Cloud',
+    scope: 'Full-Stack Web Development',
     message: '',
   });
   const [isSent, setIsSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [isTypewriterActive, setIsTypewriterActive] = useState(false);
+  const [cameraTransform, setCameraTransform] = useState({ x: 0, y: 0, scale: 1 });
+  const cameraRef = useRef(null);
+  const textboxRef = useRef(null);
 
-  const handleSubmit = (e) => {
+  const activateTypewriter = useCallback(() => {
+    if (isTypewriterActive) return;
+    const tb = textboxRef.current;
+    const cam = cameraRef.current;
+    if (tb && cam) {
+      const tbRect = tb.getBoundingClientRect();
+      const camRect = cam.getBoundingClientRect();
+      const tbCenterX = tbRect.left + tbRect.width / 2;
+      const tbCenterY = tbRect.top + tbRect.height / 2;
+      const vpCenterX = window.innerWidth / 2;
+      const vpCenterY = window.innerHeight / 2;
+
+      // Smooth framing that uses most of the screen width for the typewriter
+      const scale = Math.min(2.35, Math.max(1.75, (window.innerWidth * 0.78) / Math.max(tbRect.width, 1)));
+      const originX = camRect.left + camRect.width / 2;
+      const originY = camRect.top + camRect.height / 2;
+      const x = vpCenterX - (originX + (tbCenterX - originX) * scale);
+      const y = vpCenterY - (originY + (tbCenterY - originY) * scale);
+
+      setCameraTransform({ x, y, scale });
+    }
+    setIsTypewriterActive(true);
+  }, [isTypewriterActive]);
+
+  const deactivateTypewriter = useCallback(() => {
+    setIsTypewriterActive(false);
+    setCameraTransform({ x: 0, y: 0, scale: 1 });
+  }, []);
+
+  useEffect(() => {
+    // Re-center if the window resizes while zoomed in
+    if (!isTypewriterActive) return;
+    const handleResize = () => {
+      setCameraTransform({ x: 0, y: 0, scale: 1 });
+      setIsTypewriterActive(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isTypewriterActive]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name && !formData.email && !formData.message) return;
 
-    const subject = encodeURIComponent(
-      `[ARCHITECTURAL INQUIRY] ${formData.scope} — from ${formData.name || 'Anonymous'}`
-    );
-    const body = encodeURIComponent(
-      `From: ${formData.name}\nEmail: ${formData.email}\nScope: ${formData.scope}\n\nProject Specifications / Note:\n${formData.message}\n\n— Transmitted via Dev Mistry Portfolio`
-    );
-    window.location.href = `mailto:devmistry1510@gmail.com?subject=${subject}&body=${body}`;
-    setIsSent(true);
-    setTimeout(() => setIsSent(false), 4500);
+    const endpoint = process.env.REACT_APP_WEB_APP_URL;
+    if (!endpoint) {
+      setSubmitError('Sheet endpoint is not configured.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError('');
+
+    try {
+      await fetch(endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      setIsSent(true);
+      setFormData({
+        name: '',
+        email: '',
+        scope: 'Full-Stack Web Development',
+        message: '',
+      });
+      setTimeout(() => setIsSent(false), 4500);
+    } catch (err) {
+      setSubmitError('Failed to send message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="w-full h-full flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-8 md:px-14 max-w-[1540px] mx-auto select-none text-[var(--text-primary)]">
+    <div
+      onClick={(e) => {
+        if (isTypewriterActive && textboxRef.current && !textboxRef.current.contains(e.target)) {
+          deactivateTypewriter();
+        }
+      }}
+      className="w-full h-full flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-8 md:px-14 max-w-[1540px] mx-auto select-none text-[var(--text-primary)] overflow-hidden"
+    >
+      {/* Camera Rig: smoothly and gently zooms into the MESSAGE textbox */}
+      <motion.div
+        ref={cameraRef}
+        animate={{
+          x: cameraTransform.x,
+          y: cameraTransform.y,
+          scale: cameraTransform.scale,
+        }}
+        transition={{
+          duration: isTypewriterActive ? 0.95 : 0.75,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="w-full my-auto will-change-transform origin-center"
+      >
       {/* Main Dual-Wing Composition */}
       <div className="grid items-center grid-cols-1 gap-8 py-4 my-auto lg:grid-cols-12 lg:gap-12">
         {/* Left Wing: Architectural Studio Dossier & Direct Access Channels */}
@@ -56,7 +144,7 @@ export default function ContactSection({ onOpenMessage }) {
           <div className="space-y-2.5 font-mono text-xs w-full max-w-md">
             {/* Channel 1: Primary Email */}
             <a
-              href="mailto:devmistry1510@gmail.com"
+              href="mailto:devmistry1501@gmail.com"
               className="group flex items-center justify-between p-3.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-primary)] hover:border-[var(--accent)] rounded-[3px] transition-all shadow-xs"
             >
               <div className="flex items-center gap-3">
@@ -66,7 +154,7 @@ export default function ContactSection({ onOpenMessage }) {
                     DIRECT DISPATCH
                   </span>
                   <span className="text-[var(--text-primary)] group-hover:text-[var(--accent)] font-bold text-xs sm:text-sm transition-colors">
-                    devmistry1510@gmail.com
+                    devmistry1501@gmail.com
                   </span>
                 </div>
               </div>
@@ -151,28 +239,23 @@ export default function ContactSection({ onOpenMessage }) {
 
             {/* The Message Form */}
             <form onSubmit={handleSubmit} className="grid items-start grid-cols-1 gap-6 md:grid-cols-12">
-              {/* Left Column: Ruled Note Writing Surface */}
-              <div className="flex flex-col justify-between md:col-span-7">
-                <label className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] font-bold mb-1.5 block">
-                  PROJECT SPECIFICATIONS / INQUIRY DETAILS:
-                </label>
-                <textarea
-                  rows={6}
-                  required
+              {/* Left Column: Ruled Note Writing Surface that transforms into the typewriter */}
+              <div ref={textboxRef} className="flex flex-col justify-between md:col-span-7">
+                <TypewriterComposer
+                  isActive={isTypewriterActive}
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Drop a note regarding your project vision, timeline, cloud requirements, or just say hi..."
-                  className="w-full bg-transparent border-0 border-b border-[var(--border-primary)] focus:border-[var(--accent)] p-2 font-mono text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none resize-none leading-relaxed transition-colors"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(transparent, transparent 27px, var(--border-subtle) 28px)',
-                    lineHeight: '28px',
-                  }}
+                  onChange={(nextMsg) => setFormData((prev) => ({ ...prev, message: nextMsg }))}
+                  onActivate={activateTypewriter}
+                  onDeactivate={deactivateTypewriter}
                 />
               </div>
 
               {/* Right Column: Sender Coordinates & Scope */}
-              <div className="md:col-span-5 flex flex-col justify-between space-y-4 pt-2 border-t md:border-t-0 md:border-l md:border-[var(--border-subtle)] md:pl-6">
+              <div
+                className={`md:col-span-5 flex flex-col justify-between space-y-4 pt-2 border-t md:border-t-0 md:border-l md:border-[var(--border-subtle)] md:pl-6 transition-opacity duration-500 ${
+                  isTypewriterActive ? 'opacity-15 pointer-events-none' : 'opacity-100'
+                }`}
+              >
                 <div>
                   <label className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] font-bold block mb-1">
                     FROM (YOUR NAME):
@@ -203,18 +286,19 @@ export default function ContactSection({ onOpenMessage }) {
 
                 <div>
                   <label className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)] font-bold block mb-1">
-                    PROJECT FOCUS / SCOPE:
+                    PROJECT FOCUS:
                   </label>
                   <select
                     value={formData.scope}
                     onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
                     className="w-full bg-[var(--bg-primary)] border border-[var(--border-primary)] focus:border-[var(--accent)] px-2 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none transition-colors rounded-[2px]"
                   >
-                    <option value="Full-Stack Web & Next.js">Full-Stack Web & Next.js</option>
-                    <option value="Cloud Architecture & AWS">Cloud Architecture & AWS</option>
-                    <option value="Agentic AI & LLM Systems">Agentic AI & LLM Systems</option>
-                    <option value="Contract / Full-Time Role">Contract / Full-Time Role</option>
-                    <option value="General Conversation">General Conversation</option>
+                    <option value="Full-Stack Web Development">Full-Stack Web Development</option>
+                    <option value="Cloud Infrastructure">Cloud Infrastructure</option>
+                    <option value="AI Systems">AI Systems</option>
+                    <option value="Full-Time Role">Full-Time Role</option>
+                    <option value="Freelance Project">Freelance Project</option>
+                    <option value="General Inquiry">General Inquiry</option>
                   </select>
                 </div>
 
@@ -222,16 +306,29 @@ export default function ContactSection({ onOpenMessage }) {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#F7F6F2] font-mono text-xs uppercase tracking-widest font-bold rounded-[3px] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-[#F7F6F2] font-mono text-xs uppercase tracking-widest font-bold rounded-[3px] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>{isSent ? 'DISPATCH TRANSMITTED ✓' : 'TRANSMIT MESSAGE →'}</span>
+                    <span>
+                      {isSubmitting
+                        ? 'TRANSMITTING...'
+                        : isSent
+                          ? 'DISPATCH TRANSMITTED ✓'
+                          : 'TRANSMIT MESSAGE →'}
+                    </span>
                   </button>
+                  {submitError && (
+                    <p className="mt-2 font-mono text-[10px] text-red-500">
+                      {submitError}
+                    </p>
+                  )}
                 </div>
               </div>
             </form>
           </motion.div>
         </div>
       </div>
+      </motion.div>
     </div>
   );
 }

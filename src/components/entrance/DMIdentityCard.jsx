@@ -118,7 +118,10 @@ export default function DMIdentityCard({
             transform: 'rotateY(0deg) translateZ(1px)',
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            backgroundColor: isFramed ? 'var(--bg-primary)' : 'transparent',
+            backgroundColor: isFramed ? 'var(--accent)' : 'transparent',
+            background: isFramed
+              ? 'linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--bg-primary)) 0%, color-mix(in srgb, var(--accent) 8%, var(--bg-surface)) 100%)'
+              : 'transparent',
             borderRadius: isFramed ? `${borderRadius}px` : '0px',
             border: isFramed ? '1px solid var(--border-primary)' : '1px solid transparent',
             pointerEvents: isFlipped ? 'none' : 'auto',
@@ -127,17 +130,6 @@ export default function DMIdentityCard({
           {isFramed && (
             <div className="absolute inset-0 transition-opacity duration-500 pointer-events-none opacity-20 mix-blend-multiply bg-subtle-grain" />
           )}
-
-          <div
-            className={`absolute top-3 left-4 right-4 flex items-center justify-between text-[8px] font-mono tracking-wider text-[var(--text-secondary)] uppercase border-b border-[var(--border-subtle)] pb-2 transition-opacity duration-500 ${isFramed ? 'opacity-100' : 'opacity-0'
-              }`}
-          >
-            <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-              DEV MISTRY
-            </span>
-            <span>EDITION / 2026</span>
-          </div>
 
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -209,14 +201,6 @@ export default function DMIdentityCard({
               }}
             />
           </motion.div>
-
-          <div
-            className={`absolute bottom-3 left-4 right-4 flex items-center justify-between text-[7px] font-mono tracking-wider text-[var(--text-secondary)] uppercase border-t border-[var(--border-subtle)] pt-2 transition-opacity duration-500 ${isFramed ? 'opacity-100' : 'opacity-0'
-              }`}
-          >
-            <span>IDENTITY FOLIO</span>
-            <span className="text-[var(--accent)] font-semibold">01 / PROFILE</span>
-          </div>
         </div>
 
         {/* ==================== BACK FACE: MULTI-ITERATION DESIGN ==================== */}

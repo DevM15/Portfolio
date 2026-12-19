@@ -41,13 +41,13 @@ export default function AboutSection({ onBack }) {
             <h2 className="text-4xl sm:text-6xl md:text-7xl font-display font-bold text-[var(--text-primary)] uppercase tracking-tight leading-[0.94] mb-5">
               DEV MISTRY
               <br />
-              <span className="text-[var(--text-secondary)]">SOFTWARE ARCHITECT</span>
+              <span className="text-[var(--text-secondary)]">FULL STACK DEVELOPER</span>
               <br />
-              <span className="text-[var(--accent)]">CLOUD • AGENTIC AI</span>
+              <span className="text-[var(--accent)]">NEXT.JS • REACT • NODE.JS</span>
             </h2>
 
             <p className="font-sans text-base sm:text-lg text-[var(--text-secondary)] font-normal leading-relaxed max-w-xl mb-6">
-              Engineering high-availability client architectures, resilient distributed microservices, and autonomous multi-agent reasoning graphs. Rooted in Mumbai, building for global scale.
+              Final-year B.Tech student and full-stack developer focused on scalable web applications. Experienced with Next.js, React, Node.js, REST APIs, Java, CRM systems, and Shopify integrations.
             </p>
           </motion.div>
 
@@ -65,30 +65,30 @@ export default function AboutSection({ onBack }) {
               <span className="text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase block mb-1">
                 DISCIPLINE
               </span>
-              <h4 className="text-sm font-bold text-[var(--text-primary)]">SYSTEM ARCH</h4>
-              <p className="text-[10px] text-[var(--accent)] mt-1 font-semibold">WEB • CLOUD • AI</p>
+              <h4 className="text-sm font-bold text-[var(--text-primary)]">FULL STACK</h4>
+              <p className="text-[10px] text-[var(--accent)] mt-1 font-semibold">WEB • APIs • DATA</p>
             </div>
 
             <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-[2px] shadow-xs">
               <span className="text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase block mb-1">
-                CONTRACT
+                EDUCATION
               </span>
-              <h4 className="text-sm font-bold text-[var(--text-primary)]">OPEN 2026</h4>
-              <p className="text-[10px] text-[var(--accent)] mt-1 font-semibold">DEPLOYABLE</p>
+              <h4 className="text-sm font-bold text-[var(--text-primary)]">B.TECH</h4>
+              <p className="text-[10px] text-[var(--accent)] mt-1 font-semibold">CGPA 8.47</p>
             </div>
           </div>
 
           {/* Active Research Banner */}
           <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-[2px] font-mono text-xs shadow-xs">
             <div className="flex items-center justify-between uppercase text-[9px] text-[var(--accent)] font-semibold mb-1">
-              <span>ACTIVE RESEARCH & EXPERIMENTS</span>
+              <span>ACTIVE FOCUS & EXPERTISE</span>
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
                 RUNTIME 01
               </span>
             </div>
             <p className="font-sans text-xs text-[var(--text-secondary)] leading-relaxed">
-              Decentralized consensus engines, deterministic state constraints, and agentic reasoning swarms.
+              Scalable web applications, REST APIs, CRM workflows, Shopify integrations, and database-backed systems.
             </p>
           </div>
         </div>

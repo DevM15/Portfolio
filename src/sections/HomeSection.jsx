@@ -119,7 +119,7 @@ export default function HomeSection({
             }}
             className="absolute right-4 sm:right-8 md:right-12 lg:right-16 xl:right-24 bottom-6 sm:bottom-12 z-30 pointer-events-auto"
           >
-            <div className="w-[300px] sm:w-[360px] md:w-[420px] p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)]/95 backdrop-blur-2xl border border-[var(--border-primary)] shadow-[0_24px_60px_rgba(0,0,0,0.12)] hover:shadow-[0_32px_75px_rgba(0,0,0,0.20)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
+            <div className="w-[300px] sm:w-[360px] md:w-[420px] p-5 sm:p-6 rounded-2xl bg-white/5 border border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
               {/* Header: Role and Base */}
               <div className="flex items-center justify-between font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[var(--text-secondary)] border-b border-[var(--border-subtle)] pb-2 mb-2">
                 <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">

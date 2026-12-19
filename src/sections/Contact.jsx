@@ -25,10 +25,10 @@ export default function Contact() {
           </p>
 
           <a
-            href="mailto:devmistry1510@gmail.com"
+            href="mailto:devmistry1501@gmail.com"
             className="inline-flex items-center gap-4 text-2xl md:text-4xl font-display text-white border-b-2 border-white pb-2 hover:text-stone-400 hover:border-stone-400 transition-colors"
           >
-            devmistry1510@gmail.com
+            devmistry1501@gmail.com
             <span className="text-xl md:text-2xl">↗</span>
           </a>
         </div>
