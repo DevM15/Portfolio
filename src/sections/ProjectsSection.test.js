@@ -72,7 +72,7 @@ test('starts with an empty player and opens, replaces, and ejects project previe
   expect(screen.getByRole('button', { name: 'Load Alpha' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Load Beta/ })).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Close project preview' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Eject disc' }));
   expect(await screen.findByText('No disc loaded')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Load Alpha' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Load Beta' })).toBeInTheDocument();
@@ -80,7 +80,7 @@ test('starts with an empty player and opens, replaces, and ejects project previe
   fireEvent.click(screen.getByRole('button', { name: 'Load Alpha' }));
   expect(await screen.findByRole('dialog')).toBeInTheDocument();
   fireEvent.keyDown(window, { key: 'Escape' });
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
   expect(screen.getByRole('heading', { name: 'Choose a project' })).toHaveFocus();
 });
 
@@ -94,7 +94,7 @@ test('dragging only loads when released over the player and suppresses the outsi
     toJSON: () => ({}),
   });
   const alphaCard = screen.getByRole('button', { name: 'Load Alpha' });
-  const alphaDisc = within(alphaCard).getByTestId('disc-alpha');
+  const alphaDisc = screen.getByTestId('disc-alpha');
 
   fireEvent.mouseDown(alphaDisc);
   fireEvent.mouseMove(alphaDisc, { clientX: 40, clientY: 40 });

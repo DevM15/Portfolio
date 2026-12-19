@@ -79,7 +79,7 @@ const WORK_PROJECTS = [
     year: '2026',
     category: 'WEB ARCHITECTURE',
     image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80',
-    liveUrl: 'https://travel-planner-chi-six.vercel.app',
+    liveUrl: 'https://travel-planner-chisix.vercel.app/',
     githubUrl: 'https://github.com/DevM15/Travel-Planner',
     tags: ['NEXT.JS', 'PRISMA', 'POSTGRESQL', 'GOOGLE-MAPS', 'SQL'],
     color: '#06B6D4',
@@ -95,7 +95,7 @@ const WORK_PROJECTS = [
     year: '2025',
     category: 'AGENTIC AI',
     image: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80',
-    liveUrl: null,
+    liveUrl: 'https://newsmanai.netlify.app/',
     githubUrl: 'https://github.com/DevM15/NewsMan',
     tags: ['REACT', 'NODE.JS', 'EXPRESS', 'LLM', 'MONGODB'],
     color: '#10B981',
@@ -111,27 +111,11 @@ const WORK_PROJECTS = [
     year: '2025',
     category: 'SYSTEM TOOLS',
     image: 'https://images.unsplash.com/photo-1544396821-4dd40b938ad3?auto=format&fit=crop&w=1000&q=80',
-    liveUrl: null,
+    liveUrl: 'https://sewpdf.netlify.app/',
     githubUrl: 'https://github.com/DevM15/Sew',
     tags: ['REACT', 'VITE', 'EXPRESS', 'MONGODB', 'MULTER'],
     color: '#EC4899',
     accent: '#C98265',
-  },
-  {
-    id: '06',
-    num: '06',
-    title: 'DAILY DIGEST AUTOMATION',
-    badge: 'WORKFLOW ENGINE',
-    type: 'DISTRIBUTED N8N / RENDER / WEBHOOK PIPELINE',
-    description: 'Automated personal briefing workflow and microservice architecture deployed on Render with n8n orchestrating daily asynchronous scheduled digests, RSS feeds, and notification webhooks.',
-    year: '2026',
-    category: 'CLOUD / AWS',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80',
-    liveUrl: null,
-    githubUrl: 'https://github.com/DevM15/daily-digest-n8n',
-    tags: ['N8N', 'RENDER', 'DOCKER', 'YAML', 'WEBHOOKS'],
-    color: '#6366F1',
-    accent: '#788477',
   },
   {
     id: '07',
@@ -213,22 +197,6 @@ const WORK_PROJECTS = [
     color: '#E11D48',
     accent: '#FB7185',
   },
-  {
-    id: '12',
-    num: '12',
-    title: 'PORTFOLIO ARCHITECTURAL',
-    badge: 'CURRENT BUILD',
-    type: 'EDITORIAL DIGITAL EXHIBITION / REACT / THREE / VANTA',
-    description: 'Current cinematic architectural portfolio exhibition featuring custom Vanta topology background, physical vinyl turntable player, Framer Motion horizontal scroll, and dark mode.',
-    year: '2026',
-    category: 'WEB ARCHITECTURE',
-    image: './img/dev_portrait.jpg',
-    liveUrl: 'https://portfolio-eosin-eight-82.vercel.app',
-    githubUrl: 'https://github.com/DevM15/Portfolio',
-    tags: ['REACT', 'FRAMER-MOTION', 'TAILWIND', 'VANTA.JS', 'P5.JS'],
-    color: '#B96F52',
-    accent: '#788477',
-  },
 ];
 
 const FILTERS = [
@@ -239,14 +207,28 @@ const FILTERS = [
   'AGENTIC AI',
 ];
 
+const VALID_VIEW_IDS = new Set(ALL_VIEWS.map((v) => v.id));
+
+function getInitialViewFromUrl() {
+  if (typeof window === 'undefined') return 'home';
+
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (VALID_VIEW_IDS.has(hash)) return hash;
+
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (VALID_VIEW_IDS.has(path)) return path;
+
+  return 'home';
+}
+
 export default function App() {
-  const [currentViewId, setCurrentViewId] = useState('home');
-  const [prevViewId, setPrevViewId] = useState('home');
+  const [currentViewId, setCurrentViewId] = useState(getInitialViewFromUrl);
+  const [prevViewId, setPrevViewId] = useState(getInitialViewFromUrl);
   const [contactOpen, setContactOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState('ALL WORK');
   const [openInfo, setOpenInfo] = useState(false);
 
-  // Centralized Cinematic Transition Orchestrator
+  // Centralized Cinematic Transition Orchestrator (auto-skipped on direct paths / hashes)
   const {
     phase: transitionPhase,
     phaseIndex,
@@ -261,6 +243,26 @@ export default function App() {
     setPrevViewId(currentViewId);
     setCurrentViewId(viewId);
     setContactOpen(false);
+    if (typeof window !== 'undefined') {
+      const targetHash = `#${viewId}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+      }
+    }
+  }, [currentViewId]);
+
+  // Keep active view synced with URL hash changes (back/forward or manual hash edits)
+  useEffect(() => {
+    const onHashChange = () => {
+      const hashView = window.location.hash.replace(/^#/, '').toLowerCase();
+      if (VALID_VIEW_IDS.has(hashView) && hashView !== currentViewId) {
+        setPrevViewId(currentViewId);
+        setCurrentViewId(hashView);
+        setContactOpen(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [currentViewId]);
 
   // Lock scroll restoration, start at 0, 0, and warm project image cache when idle

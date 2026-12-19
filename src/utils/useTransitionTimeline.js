@@ -42,9 +42,34 @@ export const TIMINGS = [
   { phase: TRANSITION_PHASES.COMPLETED, time: 11400 },
 ];
 
-export function useTransitionTimeline() {
+export function shouldSkipIntro() {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+
+  const params = new URLSearchParams(window.location.search);
+  if (
+    params.get('skipIntro') === 'true' ||
+    params.get('skipIntro') === '1' ||
+    params.get('noloader') === '1' ||
+    params.get('fast') === '1'
+  ) {
+    return true;
+  }
+
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (hash) return true;
+
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (path && ['direct', 'fast', 'home', 'about', 'internship', 'skills', 'journey', 'github', 'projects', 'contact'].includes(path)) {
+    return true;
+  }
+
+  return false;
+}
+
+export function useTransitionTimeline({ skipIntro = false } = {}) {
   const [phase, setPhase] = useState(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (skipIntro || shouldSkipIntro()) {
       return TRANSITION_PHASES.COMPLETED;
     }
     return TRANSITION_PHASES.INTRO;
@@ -64,9 +89,8 @@ export function useTransitionTimeline() {
   }, []);
 
   useEffect(() => {
-    // If reduced motion is requested, immediately complete
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    // If reduced motion is requested or skipIntro is active, immediately complete
+    if (skipIntro || shouldSkipIntro()) {
       setPhase(TRANSITION_PHASES.COMPLETED);
       return;
     }
@@ -82,7 +106,7 @@ export function useTransitionTimeline() {
     return () => {
       activeTimers.forEach((t) => clearTimeout(t));
     };
-  }, []);
+  }, [skipIntro]);
 
   const phaseIndex = PHASE_ORDER.indexOf(phase);
 
