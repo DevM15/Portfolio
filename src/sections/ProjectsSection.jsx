@@ -542,6 +542,60 @@ export default function ProjectsSection({ projects = [] }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentProject, handleEject, handleStep]);
 
+  // Mobile/tablet: portal the preview to <body> so `fixed` resolves against the viewport
+  // (the console box uses backdrop-blur, which otherwise traps fixed descendants inside it).
+  const previewScreen = (
+    <AnimatePresence initial={false}>
+      {currentProject && (
+        <motion.section
+          ref={dialogRef}
+          key="center-screen"
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentProject.title}
+          aria-labelledby="project-preview-title"
+          initial={
+            reduceMotion
+              ? { opacity: 0 }
+              : isDesktopCrate
+                ? { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
+                : { opacity: 0, y: 16, scale: 0.98 }
+          }
+          animate={
+            reduceMotion
+              ? { opacity: 1 }
+              : isDesktopCrate
+                ? { opacity: 1, flexGrow: 1, width: 'auto', scale: 1 }
+                : { opacity: 1, y: 0, scale: 1 }
+          }
+          exit={
+            reduceMotion
+              ? { opacity: 0 }
+              : isDesktopCrate
+                ? { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
+                : { opacity: 0, y: 16, scale: 0.98 }
+          }
+          transition={{ duration: reduceMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className={
+            isDesktopCrate
+              ? 'flex flex-col overflow-hidden rounded-xl shadow-2xl min-h-[420px] min-w-0 max-h-[calc(100dvh-152px)] h-[calc(100dvh-152px)] flex-1'
+              : 'fixed inset-x-2 top-[68px] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-50 flex flex-col overflow-hidden rounded-xl shadow-2xl'
+          }
+        >
+          <LargeProjectBrowser
+            key={currentProject.id}
+            project={currentProject}
+            onPrev={() => handleStep(-1)}
+            onNext={() => handleStep(1)}
+            onClose={handleEject}
+            currentIndex={currentIndex}
+            totalProjects={githubProjects.length}
+          />
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <section className="relative mx-auto flex h-full min-h-0 w-full max-w-[1720px] flex-col items-center justify-start lg:justify-center overflow-y-auto overscroll-contain px-3 py-3 pb-20 sm:px-6 sm:py-4 md:px-10 lg:pb-4 text-[var(--text-primary)]">
       {/* Unified Console Box containing Crate + Smooth Center Preview Screen + 3D CD Player */}
@@ -630,46 +684,8 @@ export default function ProjectsSection({ projects = [] }) {
           )}
         </section>
 
-        {/* CENTER: Smoothly expanding Project Preview Screen */}
-        <AnimatePresence initial={false}>
-          {currentProject && (
-            <motion.section
-              ref={dialogRef}
-              key="center-screen"
-              role="dialog"
-              aria-modal="true"
-              aria-label={currentProject.title}
-              aria-labelledby="project-preview-title"
-              initial={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
-              }
-              animate={
-                reduceMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, flexGrow: 1, width: 'auto', scale: 1 }
-              }
-              exit={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
-              }
-              transition={{ duration: reduceMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-3 top-[68px] z-50 flex flex-col overflow-hidden rounded-xl shadow-2xl lg:static lg:inset-auto lg:top-auto lg:z-auto lg:min-h-[420px] lg:min-w-0 lg:max-h-[calc(100dvh-152px)] lg:h-[calc(100dvh-152px)] lg:flex-1"
-            >
-              <LargeProjectBrowser
-                key={currentProject.id}
-                project={currentProject}
-                onPrev={() => handleStep(-1)}
-                onNext={() => handleStep(1)}
-                onClose={handleEject}
-                currentIndex={currentIndex}
-                totalProjects={githubProjects.length}
-              />
-            </motion.section>
-          )}
-        </AnimatePresence>
+        {/* CENTER: Smoothly expanding Project Preview Screen (inline on desktop, full-viewport portal on mobile) */}
+        {isDesktopCrate ? previewScreen : createPortal(previewScreen, document.body)}
 
         {/* RIGHT: Fixed Top-Down 3D Optical Player (perfectly centered) */}
         <div

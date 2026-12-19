@@ -111,6 +111,24 @@ const TechText = ({
     const scratchCtx = scratch.getContext('2d');
     if (!container || !canvas || !ctx || !scratchCtx) return undefined;
 
+    // Canvas fillStyle/strokeStyle cannot parse CSS variables, so resolve any CSS color
+    // expression (var(--text-primary), color-mix(), etc.) through a hidden probe element.
+    const colorCache = new Map();
+    const colorProbe = document.createElement('span');
+    colorProbe.setAttribute('aria-hidden', 'true');
+    colorProbe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;';
+    document.body.appendChild(colorProbe);
+    const resolveColor = value => {
+      const raw = String(value).trim();
+      if (colorCache.has(raw)) return colorCache.get(raw);
+      colorProbe.style.color = '';
+      colorProbe.style.color = raw;
+      const computed = getComputedStyle(colorProbe).color;
+      const resolved = computed && computed !== 'rgba(0, 0, 0, 0)' ? computed : raw;
+      colorCache.set(raw, resolved);
+      return resolved;
+    };
+
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     let width = 1;
     let height = 1;
@@ -157,7 +175,7 @@ const TechText = ({
 
     const palette = s => {
       const current = getComputedStyle(container).color || '#000000';
-      const pick = value => (!value || INHERIT.test(String(value).trim()) ? current : value);
+      const pick = value => (!value || INHERIT.test(String(value).trim()) ? current : resolveColor(value));
       return { ink: pick(s.color), accent: pick(s.accentColor) };
     };
 
@@ -969,12 +987,16 @@ const TechText = ({
       wake();
     });
     intersectionObserver.observe(container);
-    const themeObserver = new MutationObserver(wake);
+    const onThemeChange = () => {
+      colorCache.clear();
+      wake();
+    };
+    const themeObserver = new MutationObserver(onThemeChange);
     for (const node of [document.documentElement, document.body]) {
       if (node) themeObserver.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
     }
     const schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-    schemeQuery?.addEventListener?.('change', wake);
+    schemeQuery?.addEventListener?.('change', onThemeChange);
     if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded);
 
     resize();
@@ -987,7 +1009,8 @@ const TechText = ({
       window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();
       themeObserver.disconnect();
-      schemeQuery?.removeEventListener?.('change', wake);
+      schemeQuery?.removeEventListener?.('change', onThemeChange);
+      colorProbe.remove();
       container.style.cursor = '';
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerenter', onMove);
