@@ -773,7 +773,7 @@ export default function App() {
                 <div className="space-y-2 shrink-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs sm:text-sm font-bold tracking-widest uppercase px-3 py-1 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-[3px] text-[var(--accent)]">
-                      FULL-STACK ARCHITECT & SOFTWARE ENGINEER
+                      SOFTWARE DEVELOPER ENGINEER
                     </span>
                   </div>
 
@@ -847,6 +847,15 @@ export default function App() {
                   >
                     <span>INTERNSHIPS</span>
                   </button>
+                  <a
+                    href="/DEVResume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 bg-[var(--bg-primary)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:text-[var(--accent)] font-mono text-xs uppercase tracking-wider border border-[var(--border-primary)] hover:border-[var(--accent)] rounded-[3px] cursor-pointer font-medium transition-colors flex items-center justify-center gap-2"
+                  >
+                    <span>RESUME</span>
+                    <span>↗</span>
+                  </a>
                 </div>
               </div>
 
