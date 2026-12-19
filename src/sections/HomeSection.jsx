@@ -74,7 +74,7 @@ export default function HomeSection({
             </div>
 
             {/* Swiss Minimal Architectural Subtitle with Generous Spacing & Smooth Transition */}
-            <div className="overflow-hidden mt-2 sm:mt-3">
+            <div className="mt-2 overflow-hidden sm:mt-3">
               <motion.p
                 initial={{ y: '120%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 0.75 }}
@@ -117,9 +117,9 @@ export default function HomeSection({
                 ease: 'easeInOut',
               },
             }}
-            className="absolute right-4 sm:right-8 md:right-12 lg:right-16 xl:right-24 bottom-6 sm:bottom-12 z-30 pointer-events-auto"
+            className="absolute z-30 pointer-events-auto right-4 sm:right-8 md:right-12 lg:right-16 xl:right-24 bottom-6 sm:bottom-12"
           >
-            <div className="w-[300px] sm:w-[360px] md:w-[420px] p-5 sm:p-6 rounded-2xl bg-white/5 border border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
+            <div className="w-[300px] sm:w-[360px] md:w-[420px] p-5 sm:p-6 rounded-2xl bg-white/10 backdrop-blur-[2px] border border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-center cursor-default overflow-hidden">
               {/* Header: Role and Base */}
               <div className="flex items-center justify-between font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[var(--text-secondary)] border-b border-[var(--border-subtle)] pb-2 mb-2">
                 <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
@@ -162,7 +162,7 @@ export default function HomeSection({
           </motion.div>
 
           {/* ==================== CENTRAL PROFILE IDENTITY ==================== */}
-          <div className="flex flex-col items-center justify-center z-20">
+          <div className="z-20 flex flex-col items-center justify-center">
             <div className="relative w-[280px] sm:w-[320px] md:w-[360px] lg:w-[400px] h-[400px] sm:h-[450px] md:h-[500px] lg:h-[550px] flex items-center justify-center">
 
               {/* Background ambient framing glow */}
@@ -178,23 +178,23 @@ export default function HomeSection({
                   y: isProfileTrans
                     ? 0
                     : isGreetingExit
-                    ? 0
-                    : introStep === 'settled_dm_greeting' && isGreetingPhase
-                    ? -42
-                    : 0,
+                      ? 0
+                      : introStep === 'settled_dm_greeting' && isGreetingPhase
+                        ? -42
+                        : 0,
                   scale: isProfileTrans
                     ? 1
                     : isCardFormed
-                    ? 1.0
-                    : introStep === 'big_dm' && isGreetingPhase
-                    ? 1.85
-                    : 0.95,
+                      ? 1.0
+                      : introStep === 'big_dm' && isGreetingPhase
+                        ? 1.85
+                        : 0.95,
                 }}
                 transition={{
                   duration: isGreetingExit ? 0.8 : introStep === 'settled_dm_greeting' ? 1.3 : 0.9,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="relative z-30 w-full h-full cursor-pointer flex items-center justify-center"
+                className="relative z-30 flex items-center justify-center w-full h-full cursor-pointer"
                 onClick={() => {
                   if (isFullySettled && onOpenSection) onOpenSection('about');
                 }}

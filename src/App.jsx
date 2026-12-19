@@ -596,7 +596,7 @@ export default function App() {
         <button
           onClick={() => setOpenInfo(true)}
           data-cursor="button"
-          className="px-5 py-2.5 rounded-full border border-white/50 bg-white/5 hover:border-[var(--accent)] hover:text-[var(--accent)] text-sm sm:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-lg flex items-center gap-2"
+          className="px-5 py-2.5 rounded-full border border-white/50 bg-white/10 backdrop-blur-[2px] hover:border-[var(--accent)] hover:text-[var(--accent)] text-sm sm:text-base font-mono tracking-wider font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-lg flex items-center gap-2"
         >
           <span>INFO</span>
           <span className="text-[var(--accent)] font-bold text-base">↗</span>
