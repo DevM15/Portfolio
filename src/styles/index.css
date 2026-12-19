@@ -19,11 +19,6 @@
   --cursor-dot: #B96F52;
   --cursor-ripple: rgba(185, 111, 82, 0.45);
   --grain-opacity: 0.18;
-
-  /* Ink-bleed default transition origin */
-  --ink-x: 50vw;
-  --ink-y: 40px;
-  --ink-radius: 120vmax;
 }
 
 :root.dark,
@@ -164,65 +159,59 @@ button:active:not([disabled]) {
   transition: transform 0.08s ease-out;
 }
 
-/* ==================== CSS VIEW TRANSITIONS API: SIGNATURE INK-BLEED ==================== */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+/* ==================== THEME MODE TRANSITION: STRIPED SHUTTER MASK ==================== */
+.theme-mask {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(25, 1fr);
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9997;
+  --theme-mask-clr: #151916;
 }
 
-/* Light to Dark: Organic Charcoal Ink Expanding Outward across Ivory Paper */
-[data-transitionDirection="to-dark"]::view-transition-old(root) {
-  z-index: 1;
+/* Curtain takes the incoming theme's background colour */
+.theme-mask--to-dark {
+  --theme-mask-clr: #151916;
 }
 
-[data-transitionDirection="to-dark"]::view-transition-new(root) {
-  z-index: 2;
-  animation: inkBleedExpand 1000ms cubic-bezier(0.25, 1, 0.3, 1) forwards;
+.theme-mask--to-light {
+  --theme-mask-clr: #F7F6F2;
 }
 
-/* Dark to Light: Warm Ivory Dissolving and Absorbing into Charcoal Paper */
-[data-transitionDirection="to-light"]::view-transition-old(root) {
-  z-index: 1;
+/* Horizontal shutter cells: wave starts at top & bottom edges and meets in the middle */
+.theme-mask > div {
+  background-color: var(--theme-mask-clr);
+  scale: 0;
+  transition: scale 300ms ease-in-out;
+  transition-delay: calc(var(--i) * 10ms);
+  will-change: scale;
 }
 
-[data-transitionDirection="to-light"]::view-transition-new(root) {
-  z-index: 2;
-  animation: inkDissolveExpand 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.theme-mask.is-covering > div {
+  scale: 1.25;
 }
 
-@keyframes inkBleedExpand {
-  0% {
-    clip-path: circle(0px at var(--ink-x, 50vw) var(--ink-y, 40px));
-    filter: blur(12px) contrast(1.15);
-    opacity: 0.85;
-  }
-  25% {
-    filter: blur(8px) contrast(1.1);
-  }
-  60% {
-    filter: blur(4px) contrast(1.04);
-  }
-  100% {
-    clip-path: circle(var(--ink-radius, 140vmax) at var(--ink-x, 50vw) var(--ink-y, 40px));
-    filter: blur(0px) contrast(1);
-    opacity: 1;
-  }
+/* While the curtain is on screen, snap all themeable colours instantly underneath it
+   so the new theme is revealed crisply instead of blending mid-transition.
+   The shutter cells themselves keep their own scale transition. */
+html.theme-mask-active,
+html.theme-mask-active *,
+html.theme-mask-active *::before,
+html.theme-mask-active *::after {
+  transition: none !important;
 }
 
-@keyframes inkDissolveExpand {
-  0% {
-    clip-path: circle(0px at var(--ink-x, 50vw) var(--ink-y, 40px));
-    filter: blur(10px) contrast(1.1);
-    opacity: 0.9;
-  }
-  40% {
-    filter: blur(6px) contrast(1.05);
-  }
-  100% {
-    clip-path: circle(var(--ink-radius, 140vmax) at var(--ink-x, 50vw) var(--ink-y, 40px));
-    filter: blur(0px) contrast(1);
-    opacity: 1;
+html.theme-mask-active .theme-mask > div {
+  transition: scale 300ms ease-in-out !important;
+  transition-delay: calc(var(--i) * 10ms) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-mask {
+    display: none;
   }
 }
 
@@ -434,10 +423,6 @@ button:active:not([disabled]) {
 
   .stroke-fill-dot {
     fill: #c47758 !important;
-  }
-
-  [data-transitionDirection]::view-transition-new(root) {
-    animation: none !important;
   }
 }
 

@@ -5,7 +5,7 @@ import { useTheme } from '../utils/ThemeContext';
  * ThemeToggle:
  * Minimal architectural theme toggle switch.
  * - Displays a fine Sun icon in light mode and Moon icon in dark mode.
- * - Captures mouse click event coordinates to initiate organic CSS View Transition ink-bleed.
+ * - Triggers the striped shutter mask mode transition (see ThemeMask + ThemeContext).
  * - Features subtle hover scaling and smooth icon rotation.
  */
 export default function ThemeToggle() {

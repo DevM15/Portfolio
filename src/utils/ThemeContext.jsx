@@ -1,10 +1,15 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import ThemeMask from '../components/ThemeMask';
 
 const ThemeContext = createContext({
   theme: 'light',
   toggleTheme: () => {},
   isDark: false,
 });
+
+// Mask timing: 25 cells, stagger 12 * 10ms + 300ms scale transition + a small buffer
+const MASK_ENTER_MS = 460;
+const MASK_EXIT_MS = 460;
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
@@ -14,6 +19,11 @@ export function ThemeProvider({ children }) {
     }
     return 'light'; // Light mode is default
   });
+
+  // { active, phase: 'enter' | 'exit', targetTheme }
+  const [mask, setMask] = useState({ active: false, phase: 'enter', targetTheme: 'dark' });
+  const timersRef = useRef([]);
+  const busyRef = useRef(false);
 
   // Keep HTML root data-theme attribute in sync
   useEffect(() => {
@@ -32,50 +42,63 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
+  // Suppress component colour transitions while the mask is on screen so the new theme
+  // is revealed crisply instead of blending mid-transition.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (mask.active) root.classList.add('theme-mask-active');
+    else root.classList.remove('theme-mask-active');
+    return () => root.classList.remove('theme-mask-active');
+  }, [mask.active]);
+
+  // Clear pending timers on unmount
+  useEffect(() => () => {
+    timersRef.current.forEach((timer) => window.clearTimeout(timer));
+    timersRef.current = [];
+  }, []);
+
   const toggleTheme = useCallback((event) => {
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (busyRef.current) {
+      if (prefersReducedMotion) {
+        setTheme((current) => (current === 'light' ? 'dark' : 'light'));
+      }
+      return;
+    }
+
     const nextTheme = theme === 'light' ? 'dark' : 'light';
 
-    // If user prefers reduced motion or browser doesn't support View Transitions API, switch instantly
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || prefersReducedMotion) {
+    // Reduced motion: switch instantly with no curtain
+    if (prefersReducedMotion) {
       setTheme(nextTheme);
       return;
     }
 
-    // Capture click coordinates for organic ink-bleed expansion origin
-    let x = window.innerWidth / 2;
-    let y = 40; // Default near top-nav
+    // 1. Striped mask grows to cover the viewport in the incoming theme's background colour
+    busyRef.current = true;
+    setMask({ active: true, phase: 'enter', targetTheme: nextTheme });
 
-    if (event && event.clientX !== undefined) {
-      x = event.clientX;
-      y = event.clientY;
-    }
-
-    document.documentElement.style.setProperty('--ink-x', `${x}px`);
-    document.documentElement.style.setProperty('--ink-y', `${y}px`);
-
-    // Calculate maximum radius to fully cover viewport corners
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-    document.documentElement.style.setProperty('--ink-radius', `${maxRadius}px`);
-
-    // Flag whether expanding into dark or dissolving into light
-    document.documentElement.dataset.transitionDirection = nextTheme === 'dark' ? 'to-dark' : 'to-light';
-
-    const transition = document.startViewTransition(() => {
+    const enterTimer = window.setTimeout(() => {
+      // 2. Viewport fully covered -> swap the theme underneath, then collapse the mask
       setTheme(nextTheme);
-    });
+      setMask({ active: true, phase: 'exit', targetTheme: nextTheme });
 
-    transition.finished.finally(() => {
-      delete document.documentElement.dataset.transitionDirection;
-    });
+      const exitTimer = window.setTimeout(() => {
+        setMask({ active: false, phase: 'exit', targetTheme: nextTheme });
+        busyRef.current = false;
+      }, MASK_EXIT_MS);
+      timersRef.current.push(exitTimer);
+    }, MASK_ENTER_MS);
+    timersRef.current.push(enterTimer);
   }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, isDark: theme === 'dark' }}>
       {children}
+      <ThemeMask active={mask.active} phase={mask.phase} targetTheme={mask.targetTheme} />
     </ThemeContext.Provider>
   );
 }
