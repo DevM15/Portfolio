@@ -227,6 +227,7 @@ export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState('ALL WORK');
   const [openInfo, setOpenInfo] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   // Centralized Cinematic Transition Orchestrator (auto-skipped on direct paths / hashes)
   const {
@@ -311,6 +312,10 @@ export default function App() {
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
+        if (resumeOpen) {
+          setResumeOpen(false);
+          return;
+        }
         if (contactOpen) {
           setContactOpen(false);
           return;
@@ -323,7 +328,7 @@ export default function App() {
         return;
       }
 
-      if (contactOpen || openInfo) return;
+      if (contactOpen || openInfo || resumeOpen) return;
 
       if (e.key === 'ArrowRight') {
         if (currentViewId === 'home') navigateToView('projects');
@@ -337,7 +342,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentViewId, contactOpen, openInfo, isCompleted, navigateToView]);
+  }, [currentViewId, contactOpen, openInfo, resumeOpen, isCompleted, navigateToView]);
 
   const viewOrder = ALL_VIEWS.map((v) => v.id);
   const currentIndex = viewOrder.indexOf(currentViewId);
@@ -858,15 +863,14 @@ export default function App() {
                   >
                     <span>INTERNSHIPS</span>
                   </button>
-                  <a
-                    href="/DEVResume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(true)}
                     className="px-5 py-2.5 bg-[var(--bg-primary)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:text-[var(--accent)] font-mono text-xs uppercase tracking-wider border border-[var(--border-primary)] hover:border-[var(--accent)] rounded-[3px] cursor-pointer font-medium transition-colors flex items-center justify-center gap-2"
                   >
                     <span>RESUME</span>
-                    <span>↗</span>
-                  </a>
+                    <span>PDF</span>
+                  </button>
                 </div>
               </div>
 
@@ -878,6 +882,63 @@ export default function App() {
                   <span>•</span>
                   <a href="https://www.linkedin.com/in/dev-mistry-828586298/" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)] transition-colors">LINKEDIN</a>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ==================== RESUME PDF PREVIEW MODAL ==================== */}
+      <AnimatePresence>
+        {resumeOpen && (
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setResumeOpen(false)}
+              className="absolute inset-0 bg-black/75 backdrop-blur-md"
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Resume preview"
+              initial={{ opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 16 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 flex h-[min(88dvh,900px)] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] shadow-2xl"
+            >
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2.5">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                  Resume <span className="text-[var(--accent)]">/ PDF Preview</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href="/DEVResume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1 font-mono text-[9px] font-semibold uppercase text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+                  >
+                    Open ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(false)}
+                    aria-label="Close resume preview"
+                    className="rounded-md border border-[var(--border-primary)] bg-[var(--bg-primary)] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              {/* Pre-rendered from public/DEVResume.pdf: mobile browsers can't display PDFs in an iframe */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#b9b9b6] p-3 sm:p-5">
+                <img
+                  src="/img/resume-page-1.png"
+                  alt="Dev Mistry resume, page 1"
+                  className="mx-auto block w-full max-w-[850px] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+                />
               </div>
             </motion.div>
           </div>

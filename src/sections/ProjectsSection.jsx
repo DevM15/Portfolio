@@ -32,7 +32,8 @@ function mergeGitHubProjects(repositories, curatedProjects) {
         year: createdYear || curated?.year,
         category: curated?.category || remoteTags[0] || 'PROJECT',
         image: curated?.image || `https://opengraph.githubassets.com/1/${repo.full_name}`,
-        liveUrl: repo.homepage?.trim() || curated?.liveUrl || null,
+        // Curated URL always wins so a stale GitHub "homepage" can't override a fixed deployment
+        liveUrl: curated?.liveUrl || repo.homepage?.trim() || null,
         githubUrl: repo.html_url,
         tags: curated?.tags?.length ? curated.tags : remoteTags,
         color: curated?.color || '#64756C',
@@ -542,58 +543,51 @@ export default function ProjectsSection({ projects = [] }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentProject, handleEject, handleStep]);
 
-  // Mobile/tablet: portal the preview to <body> so `fixed` resolves against the viewport
+  // Project showcase modal — portaled to <body> so it always overlays the whole section
   // (the console box uses backdrop-blur, which otherwise traps fixed descendants inside it).
-  const previewScreen = (
+  const previewModal = createPortal(
     <AnimatePresence initial={false}>
       {currentProject && (
-        <motion.section
-          ref={dialogRef}
-          key="center-screen"
-          role="dialog"
-          aria-modal="true"
-          aria-label={currentProject.title}
-          aria-labelledby="project-preview-title"
-          initial={
-            reduceMotion
-              ? { opacity: 0 }
-              : isDesktopCrate
-                ? { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
-                : { opacity: 0, y: 16, scale: 0.98 }
-          }
-          animate={
-            reduceMotion
-              ? { opacity: 1 }
-              : isDesktopCrate
-                ? { opacity: 1, flexGrow: 1, width: 'auto', scale: 1 }
-                : { opacity: 1, y: 0, scale: 1 }
-          }
-          exit={
-            reduceMotion
-              ? { opacity: 0 }
-              : isDesktopCrate
-                ? { opacity: 0, flexGrow: 0, width: 0, scale: 0.96 }
-                : { opacity: 0, y: 16, scale: 0.98 }
-          }
-          transition={{ duration: reduceMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-          className={
-            isDesktopCrate
-              ? 'flex flex-col overflow-hidden rounded-xl shadow-2xl min-h-[420px] min-w-0 max-h-[calc(100dvh-152px)] h-[calc(100dvh-152px)] flex-1'
-              : 'fixed inset-x-2 top-[68px] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-50 flex flex-col overflow-hidden rounded-xl shadow-2xl'
-          }
+        <motion.div
+          key="project-modal"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.22 }}
         >
-          <LargeProjectBrowser
-            key={currentProject.id}
-            project={currentProject}
-            onPrev={() => handleStep(-1)}
-            onNext={() => handleStep(1)}
-            onClose={handleEject}
-            currentIndex={currentIndex}
-            totalProjects={githubProjects.length}
+          {/* Dimmed backdrop — click to close */}
+          <div
+            aria-hidden="true"
+            onClick={handleEject}
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
           />
-        </motion.section>
+          <motion.section
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={currentProject.title}
+            aria-labelledby="project-preview-title"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex h-[min(88dvh,840px)] max-h-[calc(100dvh-1.5rem)] w-full max-w-[1200px] flex-col overflow-hidden rounded-2xl shadow-2xl"
+          >
+            <LargeProjectBrowser
+              key={currentProject.id}
+              project={currentProject}
+              onPrev={() => handleStep(-1)}
+              onNext={() => handleStep(1)}
+              onClose={handleEject}
+              currentIndex={currentIndex}
+              totalProjects={githubProjects.length}
+            />
+          </motion.section>
+        </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 
   return (
@@ -684,8 +678,8 @@ export default function ProjectsSection({ projects = [] }) {
           )}
         </section>
 
-        {/* CENTER: Smoothly expanding Project Preview Screen (inline on desktop, full-viewport portal on mobile) */}
-        {isDesktopCrate ? previewScreen : createPortal(previewScreen, document.body)}
+        {/* Project showcase modal — portaled to <body> (see previewModal) */}
+        {previewModal}
 
         {/* RIGHT: Fixed Top-Down 3D Optical Player (perfectly centered) */}
         <div

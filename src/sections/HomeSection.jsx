@@ -192,7 +192,7 @@ export default function HomeSection({
                   FULL STACK DEVELOPER
                 </span>
                 <span className="text-[var(--accent)] font-semibold shrink-0">
-                  MUMBAI · 19°N
+                  MUMBAI
                 </span>
               </div>
 
